@@ -1,0 +1,11 @@
+{
+  "name": "絕地生字學院",
+  "short_name": "生字學院",
+  "description": "南一版五年級國語生字與語詞的複習遊戲",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A0F1F",
+  "theme_color": "#0B1020"
+}
