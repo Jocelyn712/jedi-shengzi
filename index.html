@@ -214,11 +214,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-rad
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 
 /* 錯字偵探：句子裡每個字都能點 */
-.fixs{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:8px;margin:14px 0 0;font-family:var(--kai);font-weight:700;font-size:28px}
+/* 每個字是獨立的格子，字與字之間留空隙，平板上手指才不會點到隔壁的字 */
+.fixs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 7px;margin:16px 0 0;font-family:var(--kai);font-weight:700;font-size:34px}
 .fw{display:inline-flex;align-items:flex-end;white-space:nowrap}
-.fc{width:1.12em;height:1.5em;padding:0;border-radius:7px;font-size:1em;font-family:inherit;font-weight:inherit;display:grid;place-items:center;border:2px solid transparent;border-bottom-color:var(--line);transition:background .12s,transform .12s}
+.fc{width:1.4em;height:1.6em;padding:0;border-radius:9px;font-size:1em;font-family:inherit;font-weight:inherit;display:grid;place-items:center;background:var(--surface2);border:2px solid var(--line);transition:background .12s,transform .12s}
 .fc:disabled{cursor:default}
-.fp{width:.9em;line-height:1.5}
+.fp{width:.7em;line-height:1.6}
+@media (max-width:420px){.fixs{font-size:28px;gap:10px 5px}}
 .fc.caught{background:var(--berry-soft);border-color:var(--berry);color:var(--berry);text-decoration:line-through;text-decoration-thickness:2px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 .fc.missed{background:var(--surface2);border-color:var(--muted);animation:shake .4s}
 .fc.fixed{background:var(--good-soft);border-color:var(--good);color:var(--good);text-decoration:none;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
@@ -226,7 +228,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-rad
 
 @media (hover:hover) and (pointer:fine){
   body.hov .opt:hover:not(:disabled){transform:translateY(-3px);border-color:var(--saber)}
-  body.hov .fc:hover:not(:disabled){background:var(--surface2);border-color:var(--line)}
+  body.hov .fc:hover:not(:disabled){border-color:var(--saber)}
   body.hov .mode:hover{transform:translateY(-2px);border-color:var(--saber)}
   body.hov button.stop:not(:disabled):hover .disc{transform:scale(1.07)}
   body.hov .btn:hover:not(:disabled){transform:translateY(-2px)}
