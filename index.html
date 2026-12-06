@@ -88,6 +88,22 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-rad
 .saber.dark .blade{background:#0b0d14;box-shadow:0 0 0 1.5px #e8ecff,0 0 10px 2px #ffffff55}
 .saber.sm .hilt{width:20px;height:9px}
 .saber.sm .blade{width:58px;height:4px}
+/* 雙刃：劍柄兩頭都有劍身 */
+.saber.double .blade{width:90px}
+.saber.double .blade.rear{border-radius:6px 0 0 6px}
+.saber.sm.double .blade{width:40px}
+/* 十字護手：劍柄前端左右各一小段劍身 */
+.saber.cross .hilt{position:relative}
+.saber.cross .hilt::before,.saber.cross .hilt::after{content:"";position:absolute;right:-1px;width:4px;height:13px;border-radius:3px;background:#fff;box-shadow:0 0 3px 1px var(--saber),0 0 9px 3px var(--saber)}
+.saber.cross .hilt::before{bottom:100%}
+.saber.cross .hilt::after{top:100%}
+.saber.sm.cross .hilt::before,.saber.sm.cross .hilt::after{height:9px;width:3px}
+/* 彩虹：劍身顏色一直變 */
+.saber.rainbow .blade{background:linear-gradient(90deg,#ff4d5e,#ff9f43,#ffd84d,#5be49b,#4fc3ff,#b98cff);box-shadow:0 0 6px 2px #ffffffaa,0 0 16px 5px var(--saber);animation:hum 2.4s ease-in-out infinite,rainbow 3s linear infinite}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+/* 絕地基地 */
+.deco.base{opacity:1;font-size:calc(var(--u)*8);display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 0 6px var(--saber))}
+.deco.base small{font-size:11px;font-weight:900;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1px 6px;white-space:nowrap;filter:none}
 @keyframes hum{0%,100%{opacity:1}50%{opacity:.86}}
 
 /* 星圖：航道、星球、要塞（座標用 viewBox 單位，--u＝地圖寬度的 1%） */
@@ -366,7 +382,13 @@ var RANKS=[['絕地幼徒',0],['絕地學徒',2],['絕地武士',6],['絕地大�
 /* 補給站：光劍顏色（換整個介面的主色）和太空夥伴（住進星圖，也可以換牠開船） */
 /* 價格（2026-12 調整）：六課第一次全部飛完約拿 1,400 💎，大約買得起一半，剩下的靠複習慢慢存 */
 var SABERS=[['blue','藍色光劍','#4FC3FF',0],['green','綠色光劍','#5BE49B',50],['purple','紫色光劍','#B98CFF',90],['yellow','黃色光劍','#FFD84D',120],
-  ['orange','橘色光劍','#FF9F43',150],['white','白色光劍','#F2F5FF',200],['red','紅色光劍','#FF4D5E',260],['dark','黑色光劍','#C9D2F0',400]];
+  ['orange','橘色光劍','#FF9F43',150],['white','白色光劍','#F2F5FF',200],['red','紅色光劍','#FF4D5E',260],['dark','黑色光劍','#C9D2F0',400],
+  /* 特殊光劍（第 5 欄是外型）：給存了很多水晶的時候當長期目標 */
+  ['double','雙刃光劍','#FF6B4A',600,'double'],['cross','十字護手光劍','#FF3D5A',800,'cross'],['rainbow','彩虹光劍','#7CF2FF',1500,'rainbow']];
+/* 絕地基地：蓋在星圖最下面、學院旁邊的空地，一樣一樣蓋起來。沒蓋的時候星圖跟原本一樣。
+   位置是 [x, 學院下方第幾格]，不要改 id（存檔記的是 id） */
+var BASE=[['pad','🛬','停機坪',500,13,5],['radar','📡','雷達站',700,87,5],['gym','🏋️','訓練場',900,33,5],['lab','🧪','實驗室',1200,67,5],
+  ['tower','🗼','衛星塔',1500,22,17],['temple','🏛️','絕地神殿',2200,50,17],['gate','🌌','星際之門',3000,78,17]];
 var FRIENDS=[['🤖','小機器人',30],['🛸','飛碟',40],['👽','外星朋友',50],['🛰️','偵察衛星',60],['👾','像素怪獸',70],
   ['🐙','星際章魚',80],['🧑‍🚀','太空人',90],['🦖','恐龍戰士',100],['🐸','沼澤星長老',120],['🦅','太空老鷹',140],
   ['🐉','星雲巨龍',160],['🦄','銀河獨角獸',180],['🌟','超新星',220],['🪐','整顆行星',300]];
@@ -426,7 +448,7 @@ function itemZb(q){
 
 /* ---------- 存檔 ---------- */
 var KEY='jedi-shengzi-nani5-v1';
-function blankSave(){return{gems:0,muted:false,L:{},weak:{},cups:{},friends:[],walker:'🚀',sabers:['blue'],saber:'blue',rankSeen:0,recent:{},fresh:0,lastBackup:''}}
+function blankSave(){return{gems:0,muted:false,L:{},weak:{},cups:{},friends:[],walker:'🚀',sabers:['blue'],saber:'blue',base:[],rankSeen:0,recent:{},fresh:0,lastBackup:''}}
 /* 把任何來源（瀏覽器存檔、貼上的存檔碼）清洗成一份合法存檔：壞的欄位直接丟掉 */
 function applySave(p){
   var s=blankSave();
@@ -441,6 +463,7 @@ function applySave(p){
   if(s.friends.indexOf(p.walker)>=0)s.walker=p.walker;
   if(Array.isArray(p.sabers))s.sabers=['blue'].concat(p.sabers.filter(function(k){return k!=='blue'&&SABERS.some(function(x){return x[0]===k})}));
   if(s.sabers.indexOf(p.saber)>=0)s.saber=p.saber;
+  if(Array.isArray(p.base))s.base=BASE.map(function(b){return b[0]}).filter(function(k){return p.base.indexOf(k)>=0});
   s.rankSeen=Math.max(0,Math.min(RANKS.length-1,p.rankSeen|0));
   if(p.recent&&typeof p.recent==='object')CHECKS.forEach(function(cp){var r=p.recent[cp.id];
     if(Array.isArray(r))s.recent[cp.id]=r.filter(function(k){return typeof k==='string'&&ITEMS[k]})});
@@ -499,7 +522,10 @@ function rankHint(){
 function rankUp(){var r=rankIdx();if(r>save.rankSeen){save.rankSeen=r;persist();return RANKS[r][0]}return null}
 function saberOf(k){return SABERS.filter(function(x){return x[0]===k})[0]||SABERS[0]}
 function applySaber(){document.documentElement.style.setProperty('--saber',saberOf(save.saber)[2])}
-function saberHtml(k,sm){return '<span class="saber'+(k==='dark'?' dark':'')+(sm?' sm':'')+'" style="--saber:'+saberOf(k)[2]+'"><span class="hilt"></span><span class="blade"></span></span>'}
+function saberHtml(k,sm){
+  var sb=saberOf(k),type=sb[4]||(k==='dark'?'dark':'');
+  return '<span class="saber '+type+(sm?' sm':'')+'" style="--saber:'+sb[2]+'">'+(type==='double'?'<span class="blade rear"></span>':'')+'<span class="hilt"></span><span class="blade"></span></span>';
+}
 
 /* ---------- 音效（Web Audio 直接合成，不載檔案） ---------- */
 var AC=null;
@@ -595,8 +621,8 @@ function worldMap(){
     stops.push({L:L,x:i%2?72:28});
     CHECKS.forEach(function(cp){if(cp.after===L.id)stops.push({cp:cp,x:50})});
   });
-  var H=24+stops.length*25,start=[50,H-8],pts=[start];
-  stops.forEach(function(s,i){s.y=H-8-(i+1)*25;pts.push([s.x,s.y])});
+  var H0=24+stops.length*25,H=H0+(save.base.length?28:0),start=[50,H0-8],pts=[start];   /* 有蓋基地才往下多一塊空地 */
+  stops.forEach(function(s,i){s.y=H0-8-(i+1)*25;pts.push([s.x,s.y])});
   var d='M'+start[0]+' '+start[1];
   for(var i=1;i<pts.length;i++){var a=pts[i-1],b=pts[i],my=(a[1]+b[1])/2;d+=' C'+a[0]+' '+my+' '+b[0]+' '+my+' '+b[0]+' '+b[1]}
 
@@ -604,7 +630,7 @@ function worldMap(){
   w.style.aspectRatio='100 / '+H;
   w.innerHTML='<svg viewBox="0 0 100 '+H+'" aria-hidden="true"><path class="road" d="'+d+'" stroke-width="8"/><path class="road2" d="'+d+'" stroke-width="4"/><path class="roaddash" d="'+d+'" stroke-width="1.4"/></svg>';
   /* 風景放在站點的另一側；買來的太空夥伴先住進去 */
-  var deco=['✨','🌙','☄️','⭐','💫','🌠','✨','🌟','☄️','💫'],spots=[[16,H-12],[84,H-10]];
+  var deco=['✨','🌙','☄️','⭐','💫','🌠','✨','🌟','☄️','💫'],spots=[[16,H0-12],[84,H0-10]];
   stops.forEach(function(s){if(s.L)spots.push([s.x<50?86:13,s.y+4])});
   spots.push([15,12],[26,28]);
   spots.forEach(function(p,i){
@@ -626,6 +652,11 @@ function worldMap(){
     if(f)w.appendChild(el('span','deco friend',f)).style.cssText=pos(p[0],p[1],H)+';animation-delay:-'+(k*.37).toFixed(2)+'s';
   });
 
+  if(save.base.length){
+    w.querySelector('svg').insertAdjacentHTML('afterbegin','<rect x="3" y="'+(H0-1)+'" width="94" height="26" rx="5" fill="var(--saber)" fill-opacity=".07" stroke="var(--saber)" stroke-opacity=".35" stroke-width=".4" stroke-dasharray="1.5 1.5"/>');
+    BASE.forEach(function(b){if(save.base.indexOf(b[0])<0)return;
+      w.appendChild(el('span','deco base',b[1]+'<small>'+b[2]+'</small>')).style.cssText=pos(b[4],H0+b[5],H)});
+  }
   var flag=el('div','stop flag','<span class="disc">🏫</span><span class="lbl r"><b>學院出發</b></span>');
   flag.style.cssText=pos(start[0],start[1],H);w.appendChild(flag);
 
@@ -667,7 +698,7 @@ function goMap(){
     '<div class="rank">'+saberHtml(save.saber)+'<b>'+RANKS[r][0]+'</b><small>'+rankHint()+'</small></div>'));
   mapEl.appendChild(worldMap());
 
-  var shopB=el('button','mode','<span class="ico">🛒</span><span class="d"><span class="t">補給站</span>用水晶換光劍和太空夥伴（夥伴 '+save.friends.length+' / '+FRIENDS.length+'、光劍 '+save.sabers.length+' / '+SABERS.length+'）</span><span class="go">›</span>');
+  var shopB=el('button','mode','<span class="ico">🛒</span><span class="d"><span class="t">補給站</span>用水晶換光劍、邀請太空夥伴、蓋絕地基地<br>光劍 '+save.sabers.length+' / '+SABERS.length+'　夥伴 '+save.friends.length+' / '+FRIENDS.length+'　基地 '+save.base.length+' / '+BASE.length+'</span><span class="go">›</span>');
   shopB.addEventListener('click',goShop);
   mapEl.appendChild(shopB);
 
@@ -1228,24 +1259,34 @@ function armBuy(b,price,label,done){
     buyArm=null;save.gems-=price;persist();renderScore(true);done();
   });
 }
-function goShop(){
+/* keep：買完東西重畫時停在原本的位置，不跳回最上面 */
+function goShop(keep){
+  var y=window.scrollY;
   show('shop','🛒 補給站',goMap,'‹ 星圖');
   shopEl.innerHTML='';
-  shopEl.appendChild(el('div','hero','<h1>🛒 補給站</h1><p>用水晶換新的光劍（整個畫面會變成光劍的顏色），<br>或邀請太空夥伴住進星圖、幫你開飛船。</p><div class="gain">💎 '+save.gems+'</div>'));
-
-  shopEl.appendChild(el('h2','shoph','⚔️ 光劍'));
+  shopEl.appendChild(el('div','hero','<h1>🛒 補給站</h1><p>用水晶換新的光劍（整個畫面會變成光劍的顏色）、<br>邀請太空夥伴住進星圖幫你開飛船，還可以蓋自己的絕地基地。</p><div class="gain">💎 '+save.gems+'</div>'));
+  sabersGrid('⚔️ 光劍',function(sb){return !sb[4]});
+  sabersGrid('✨ 特殊光劍',function(sb){return !!sb[4]});
+  friendsGrid();
+  baseGrid();
+  shopEl.appendChild(el('p','foot','答對題目、經過航道上的 💎、打開補給箱、攻下要塞都能拿到水晶。'));
+  renderScore(false);
+  if(keep)window.scrollTo(0,y);
+}
+function sabersGrid(title,pick){
+  shopEl.appendChild(el('h2','shoph',title));
   var g1=el('div','shopgrid');
-  SABERS.forEach(function(sb){
+  SABERS.filter(pick).forEach(function(sb){
     var k=sb[0],own=save.sabers.indexOf(k)>=0,using=save.saber===k;
     var c=el('div','ware'+(own?'':' locked')+(using?' using':''),'<span class="wico">'+saberHtml(k,1)+'</span><b>'+sb[1]+'</b>');
     var b=el('button','btn'+(own&&!using?' main':''));
     if(using){b.textContent='使用中 ✓';b.disabled=true}
-    else if(own){b.textContent='換這把';b.addEventListener('click',function(){save.saber=k;persist();applySaber();sfxSaber();goShop()})}
+    else if(own){b.textContent='換這把';b.addEventListener('click',function(){save.saber=k;persist();applySaber();sfxSaber();goShop(1)})}
     else if(save.gems<sb[3]){b.textContent='💎 '+sb[3];b.disabled=true}   /* 只標價格，不顯示還差幾顆 */
     else{
       var label='💎 '+sb[3]+' 兌換';b.textContent=label;
       armBuy(b,sb[3],label,function(){
-        save.sabers.push(k);save.saber=k;persist();applySaber();sfxSaber();confetti(70);goShop();
+        save.sabers.push(k);save.saber=k;persist();applySaber();sfxSaber();confetti(70);goShop(1);
         var card=openModal();
         card.appendChild(el('div','done','<div class="big">'+saberHtml(k)+'</div><h2>拿到'+sb[1]+'！</h2><p>已經幫你換上了，整個畫面都變成新的顏色。<br>想換回來，隨時回補給站點「換這把」。</p>'));
         var r=el('div','redo'),ok=el('button','btn gold','好帥！');ok.addEventListener('click',closeModal);r.appendChild(ok);card.appendChild(r);focusIf(ok);
@@ -1254,7 +1295,8 @@ function goShop(){
     c.appendChild(b);g1.appendChild(c);
   });
   shopEl.appendChild(g1);
-
+}
+function friendsGrid(){
   shopEl.appendChild(el('h2','shoph','👾 太空夥伴'));
   var g2=el('div','shopgrid');
   [['🚀','飛船',0]].concat(FRIENDS).forEach(function(f){
@@ -1262,16 +1304,16 @@ function goShop(){
     var c=el('div','ware'+(own?'':' locked')+(using?' using':''),'<span class="wico">'+e+'</span><b>'+f[1]+'</b>');
     var b=el('button','btn'+(own&&!using?' main':''));
     if(using){b.textContent='正在開船 ✓';b.disabled=true}
-    else if(own){b.textContent='換牠開船';b.addEventListener('click',function(){save.walker=e;persist();sfxGood();goShop()})}
+    else if(own){b.textContent='換牠開船';b.addEventListener('click',function(){save.walker=e;persist();sfxGood();goShop(1)})}
     else if(save.gems<f[2]){b.textContent='💎 '+f[2];b.disabled=true}
     else{
       var label='💎 '+f[2]+' 邀請';b.textContent=label;
       armBuy(b,f[2],label,function(){
-        save.friends.push(e);persist();sfxFanfare();confetti(70);goShop();
+        save.friends.push(e);persist();sfxFanfare();confetti(70);goShop(1);
         var card=openModal();
         card.appendChild(el('div','done','<div class="big"><span class="chest">'+e+'</span></div><h2>'+f[1]+'加入了！</h2><p>回星圖就能看到牠。要不要換牠幫你開飛船？</p>'));
         var r=el('div','redo'),yes=el('button','btn gold','好，換牠！'),no=el('button','btn','先不要');
-        yes.addEventListener('click',function(){save.walker=e;persist();closeModal();goShop()});
+        yes.addEventListener('click',function(){save.walker=e;persist();closeModal();goShop(1)});
         no.addEventListener('click',closeModal);
         r.appendChild(yes);r.appendChild(no);card.appendChild(r);focusIf(yes);
       });
@@ -1279,8 +1321,33 @@ function goShop(){
     c.appendChild(b);g2.appendChild(c);
   });
   shopEl.appendChild(g2);
-  shopEl.appendChild(el('p','foot','答對題目、經過航道上的 💎、打開補給箱、攻下要塞都能拿到水晶。'));
-  renderScore(false);
+}
+function baseGrid(){
+  shopEl.appendChild(el('h2','shoph','🏗️ 絕地基地'));
+  shopEl.appendChild(el('p','foot',save.base.length?'蓋好的建築在星圖最下面、學院旁邊。':'蓋在星圖最下面、學院旁邊的空地，一樣一樣蓋起來。'));
+  var g3=el('div','shopgrid');
+  BASE.forEach(function(bd){
+    var k=bd[0],own=save.base.indexOf(k)>=0;
+    var c=el('div','ware'+(own?' using':' locked'),'<span class="wico">'+bd[1]+'</span><b>'+bd[2]+'</b>');
+    var b=el('button','btn');
+    if(own){b.textContent='已經蓋好 ✓';b.disabled=true}
+    else if(save.gems<bd[3]){b.textContent='💎 '+bd[3].toLocaleString();b.disabled=true}
+    else{
+      var label='💎 '+bd[3].toLocaleString()+' 建造';b.textContent=label;
+      armBuy(b,bd[3],label,function(){
+        save.base.push(k);save.base=BASE.map(function(x){return x[0]}).filter(function(x){return save.base.indexOf(x)>=0});
+        persist();sfxFanfare();confetti(110);goShop(1);
+        var card=openModal();
+        card.appendChild(el('div','done','<div class="big"><span class="chest">'+bd[1]+'</span></div><h2>'+bd[2]+'蓋好了！</h2><p>絕地基地 '+save.base.length+' / '+BASE.length+'。回星圖最下面、學院旁邊就能看到。</p>'));
+        var r=el('div','redo'),go=el('button','btn gold','去星圖看看'),stay=el('button','btn','繼續逛');
+        go.addEventListener('click',function(){closeModal();goMap();var w=$('.world',mapEl);if(w)w.scrollIntoView({block:'end'})});
+        stay.addEventListener('click',closeModal);
+        r.appendChild(go);r.appendChild(stay);card.appendChild(r);focusIf(go);
+      });
+    }
+    c.appendChild(b);g3.appendChild(c);
+  });
+  shopEl.appendChild(g3);
 }
 
 applySaber();syncSound();renderScore(false);goMap();
