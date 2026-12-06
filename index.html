@@ -273,6 +273,29 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-rad
 @keyframes shine{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}
 .chest{display:inline-block;animation:chest .9s cubic-bezier(.3,1.6,.5,1)}
 @keyframes chest{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.cele{position:relative;overflow:hidden}
+.cele .done{position:relative}
+.cele .rays{position:absolute;left:50%;top:110px;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(var(--saber) 0 7deg,transparent 7deg 20deg);opacity:0;transition:opacity .6s;
+  -webkit-mask-image:radial-gradient(circle,#000 0,transparent 62%);mask-image:radial-gradient(circle,#000 0,transparent 62%);animation:spin 16s linear infinite}
+.cele.open .rays{opacity:.28}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shake{display:inline-block;animation:boxShake .12s linear infinite}
+@keyframes boxShake{0%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.08)}100%{transform:rotate(-9deg) scale(1)}}
+.bigbadge{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:78px;line-height:1;margin:18px auto 0;
+  background:radial-gradient(circle at 34% 30%,hsl(var(--h) 85% 72%),hsl(var(--h) 60% 40%) 55%,hsl(var(--h) 55% 18%));
+  animation:badgeIn 1.1s cubic-bezier(.3,1.5,.5,1) both,badgeGlow 2s ease-in-out 1.1s infinite}
+@keyframes badgeIn{0%{transform:scale(0) rotate(-540deg)}70%{transform:scale(1.25) rotate(12deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes badgeGlow{0%,100%{box-shadow:0 0 0 8px var(--gold),0 0 0 13px #0009,0 0 30px 10px rgba(255,201,77,.45)}50%{box-shadow:0 0 0 8px var(--gold),0 0 0 13px #0009,0 0 64px 24px rgba(255,201,77,.85)}}
+.getline{margin:22px 0 2px!important;font-size:16px!important;font-weight:900;letter-spacing:.25em;color:var(--gold)!important}
+.badgerow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.badgerow span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--surface2);border:2px dashed var(--line);filter:grayscale(1);opacity:.35}
+.badgerow span.on{filter:none;opacity:1;border:2px solid var(--gold);background:var(--gold-soft)}
+.badgerow span.new{animation:newSlot .7s cubic-bezier(.3,1.6,.5,1) 1.2s both}
+@keyframes newSlot{0%{filter:grayscale(1);opacity:.35;transform:scale(1)}60%{transform:scale(1.5)}100%{filter:none;opacity:1;transform:scale(1)}}
+.medal.fresh b{animation:fresh 1.1s ease-in-out 4}
+.medal.fresh i::after{content:" NEW";color:var(--gold);font-weight:900}
+@keyframes fresh{0%,100%{transform:scale(1)}50%{transform:scale(1.25);box-shadow:0 0 20px 6px rgba(255,201,77,.75)}}
 .foot{color:var(--muted);font-size:12px;line-height:1.8;text-align:center}
 .bkbtn{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px auto 0;background:none;border:2px dashed var(--line);border-radius:14px;padding:10px 20px;font-size:14px;font-weight:900;color:var(--ink)}
 .bkbtn small{font-size:12px;font-weight:500;color:var(--muted)}
@@ -326,6 +349,7 @@ var TRAIL='M12 140 Q46 136 80 140 A14 14 0 0 0 80 112 Q50 116 20 112 A14 14 0 0 
 var DECO_POS=[[36,126],[62,127],[48,98],[30,70],[64,71],[44,42],[86,40],[16,12],[42,12],[88,14]];
 var POT_GEM=5;         /* 航道上的水晶 */
 var CLEAR_GEM=20;      /* 打開補給箱的獎勵 */
+var NEW_BONUS=2;       /* 還沒過關的星球（新路線）每題水晶 ×2 */
 /* 考前回頭複習的誘因（和小熊森林一樣）：
    ⭐ 過關的星球再玩一輪、第一遍一題都沒錯就拿一顆複習星星（每課最多 3 顆）；
       要塞涵蓋的課平均每課 1 顆 ⭐ 就多帶 1 面 🛡️，最多多 3 面。
@@ -333,18 +357,19 @@ var CLEAR_GEM=20;      /* 打開補給箱的獎勵 */
 var STAR_MAX=3, STALE_DAYS=3, ROCK_GEM=10;
 /* 兩座要塞。prize 先留空就不會顯示獎品；想好了再填，例如 prize:'週末多 30 分鐘電動' */
 var CHECKS=[
-  {id:'mid',after:9,lessons:[7,8,9],name:'敵軍前哨站',cup:'前哨站勳章',icon:'🛰️',medal:'🎖️',n:{zy:6,word:5,fix:4},gem:30,prize:''},
-  {id:'final',after:12,lessons:[7,8,9,10,11,12],name:'黑暗要塞',cup:'銀河勳章',icon:'🌑',medal:'🏆',n:{zy:8,word:7,fix:5},gem:60,prize:''}
+  {id:'mid',after:9,lessons:[7,8,9],name:'敵軍前哨站',cup:'前哨站勳章',icon:'🛰️',medal:'🎖️',n:{zy:8,word:6,fix:6},shields:4,gem:30,prize:''},
+  {id:'final',after:12,lessons:[7,8,9,10,11,12],name:'黑暗要塞',cup:'銀河勳章',icon:'🌑',medal:'🏆',n:{zy:12,word:10,fix:8},shields:5,gem:60,prize:''}
 ];
-var SHIELDS=3;
+/* 基本護盾：題目多的要塞給多一點，維持大約八成以上的過關機會（過關是小孩的動力） */
 /* 階級：過關的星球越多、攻下的要塞越多，階級越高 */
 var RANKS=[['絕地幼徒',0],['絕地學徒',2],['絕地武士',6],['絕地大師',99]];
 /* 補給站：光劍顏色（換整個介面的主色）和太空夥伴（住進星圖，也可以換牠開船） */
-var SABERS=[['blue','藍色光劍','#4FC3FF',0],['green','綠色光劍','#5BE49B',60],['purple','紫色光劍','#B98CFF',120],['yellow','黃色光劍','#FFD84D',160],
-  ['orange','橘色光劍','#FF9F43',200],['white','白色光劍','#F2F5FF',260],['red','紅色光劍','#FF4D5E',320],['dark','黑色光劍','#C9D2F0',450]];
+/* 價格（2026-12 調整）：六課第一次全部飛完約拿 1,400 💎，大約買得起一半，剩下的靠複習慢慢存 */
+var SABERS=[['blue','藍色光劍','#4FC3FF',0],['green','綠色光劍','#5BE49B',50],['purple','紫色光劍','#B98CFF',90],['yellow','黃色光劍','#FFD84D',120],
+  ['orange','橘色光劍','#FF9F43',150],['white','白色光劍','#F2F5FF',200],['red','紅色光劍','#FF4D5E',260],['dark','黑色光劍','#C9D2F0',400]];
 var FRIENDS=[['🤖','小機器人',30],['🛸','飛碟',40],['👽','外星朋友',50],['🛰️','偵察衛星',60],['👾','像素怪獸',70],
-  ['🐙','星際章魚',80],['🧑‍🚀','太空人',100],['🦖','恐龍戰士',120],['🐸','沼澤星長老',150],['🦅','太空老鷹',180],
-  ['🐉','星雲巨龍',220],['🦄','銀河獨角獸',260],['🌟','超新星',300],['🪐','整顆行星',400]];
+  ['🐙','星際章魚',80],['🧑‍🚀','太空人',90],['🦖','恐龍戰士',100],['🐸','沼澤星長老',120],['🦅','太空老鷹',140],
+  ['🐉','星雲巨龍',160],['🦄','銀河獨角獸',180],['🌟','超新星',220],['🪐','整顆行星',300]];
 var CN=['零','一','二','三','四','五','六','七','八','九','十','十一','十二'];
 
 /* ---------- 小工具 ---------- */
@@ -401,7 +426,7 @@ function itemZb(q){
 
 /* ---------- 存檔 ---------- */
 var KEY='jedi-shengzi-nani5-v1';
-function blankSave(){return{gems:0,muted:false,L:{},weak:{},cups:{},friends:[],walker:'🚀',sabers:['blue'],saber:'blue',rankSeen:0,lastBackup:''}}
+function blankSave(){return{gems:0,muted:false,L:{},weak:{},cups:{},friends:[],walker:'🚀',sabers:['blue'],saber:'blue',rankSeen:0,recent:{},fresh:0,lastBackup:''}}
 /* 把任何來源（瀏覽器存檔、貼上的存檔碼）清洗成一份合法存檔：壞的欄位直接丟掉 */
 function applySave(p){
   var s=blankSave();
@@ -417,6 +442,8 @@ function applySave(p){
   if(Array.isArray(p.sabers))s.sabers=['blue'].concat(p.sabers.filter(function(k){return k!=='blue'&&SABERS.some(function(x){return x[0]===k})}));
   if(s.sabers.indexOf(p.saber)>=0)s.saber=p.saber;
   s.rankSeen=Math.max(0,Math.min(RANKS.length-1,p.rankSeen|0));
+  if(p.recent&&typeof p.recent==='object')CHECKS.forEach(function(cp){var r=p.recent[cp.id];
+    if(Array.isArray(r))s.recent[cp.id]=r.filter(function(k){return typeof k==='string'&&ITEMS[k]})});
   if(typeof p.lastBackup==='string')s.lastBackup=p.lastBackup;
   return s;
 }
@@ -453,6 +480,8 @@ function stale(L){var st=LS(L.id);return st.done&&daysSince(st.last)>=STALE_DAYS
 function cpStars(cp){return cp.lessons.reduce(function(a,id){return a+(BYID[id]?LS(id).stars:0)},0)}
 function bonusShields(cp){return Math.min(3,Math.floor(cpStars(cp)/cp.lessons.length))}
 function cpOpen(cp){return cp.lessons.every(function(id){return BYID[id]&&LS(id).done})}
+function cpBonus(cp){return save.cups[cp.id]?Math.round(cp.gem/3):cp.gem}   /* 重玩的過關獎勵是第一次的三分之一 */
+function nextNew(){return LESSONS.some(function(L){return !LS(L.id).done})}
 function doneCount(){return LESSONS.filter(function(L){return LS(L.id).done}).length}
 function rankIdx(){
   if(CHECKS.every(function(cp){return save.cups[cp.id]}))return 3;
@@ -607,14 +636,14 @@ function worldMap(){
       var L=s.L,st=LS(L.id),pct=Math.round((st.pos-1)/(N-1)*100);
       var rocky=stale(L);
       b=el('button','stop'+(st.done?' done':'')+(rocky?' stale':''),'<span class="disc" style="--p:'+pct+'%"><span class="pl" style="--h:'+L.hue+'">'+L.icon+'</span></span>'+
-        '<span class="lbl '+side+'"><b>'+lname(L)+'</b><i>'+esc(L.title)+'</i><i>'+(rocky?'☄️ 隕石擋路，回來清除 +'+ROCK_GEM+'💎':st.done?'🏅 '+starStr(st.stars):'🚀 '+(st.pos-1)+' / '+(N-1)+' 格')+'</i></span>');
+        '<span class="lbl '+side+'"><b>'+lname(L)+'</b><i>'+esc(L.title)+'</i><i>'+(rocky?'☄️ 隕石擋路，回來清除 +'+ROCK_GEM+'💎':st.done?'🏅 '+starStr(st.stars):'🚀 '+(st.pos-1)+' / '+(N-1)+' 格　🆕 💎×2')+'</i></span>');
       b.setAttribute('aria-label',lname(L)+' '+L.title);
       b.addEventListener('click',function(){goBoard(L)});
       if(!here&&!st.done)here=s;
     }else{
       var cp=s.cp,open=cpOpen(cp),won=!!save.cups[cp.id];
       b=el('button','stop castle'+(cp.id==='mid'?' mid':'')+(open?'':' locked')+(won?' won':''),'<span class="disc">'+(won?cp.medal:cp.icon)+'</span>'+
-        '<span class="lbl r"><b>'+cp.name+'</b><i>'+(!open?'🔒 '+cpRange(cp)+'都過關才能進攻':won?cp.medal+' '+cp.cup+'到手！':'⚔️ 可以進攻了！帶 '+(SHIELDS+bonusShields(cp))+' 面 🛡️ 出發')+'</i>'+
+        '<span class="lbl r"><b>'+cp.name+'</b><i>'+(!open?'🔒 '+cpRange(cp)+'都過關才能進攻':won?cp.medal+' '+cp.cup+'到手！':'⚔️ 可以進攻了！帶 '+(cp.shields+bonusShields(cp))+' 面 🛡️ 出發')+'</i>'+
         (open&&!won&&bonusShields(cp)<3?'<i>複習拿 ⭐ 可以多帶 🛡️</i>':'')+'</span>');
       if(open)b.addEventListener('click',function(){startQuiz('test',null,cp)});else b.disabled=true;
       if(!here&&!won)here=s;
@@ -646,10 +675,11 @@ function goMap(){
   var stars=LESSONS.reduce(function(a,L){return a+LS(L.id).stars},0);
   shelf.innerHTML='<div class="fh"><b>我的勳章</b><span>星球徽章 '+doneCount()+' / '+LESSONS.length+'　⭐ '+stars+' / '+LESSONS.length*STAR_MAX+'</span></div>'+
     '<div class="medals">'+LESSONS.map(function(L){
-      return '<span class="medal'+(LS(L.id).done?' on':'')+'"><b>'+L.icon+'</b><i>'+lname(L)+'</i></span>'}).join('')+
+      return '<span class="medal'+(LS(L.id).done?' on':'')+(save.fresh===L.id?' fresh':'')+'"><b>'+L.icon+'</b><i>'+lname(L)+'</i></span>'}).join('')+
     CHECKS.map(function(cp){return '<span class="medal '+(cp.id==='mid'?'cup':'big')+(save.cups[cp.id]?' on':'')+'"><b>'+cp.medal+'</b><i>'+cp.cup+'</i></span>'}).join('')+'</div>'+
     CHECKS.filter(function(cp){return cp.prize&&save.cups[cp.id]}).map(function(cp){return '<p class="prize">🎁 '+cp.cup+'：'+esc(cp.prize)+'</p>'}).join('');
   mapEl.appendChild(shelf);
+  if(save.fresh){save.fresh=0;persist()}
   var bk=el('button','bkbtn'+(backupStale()?' warn':''),'💾 備份／還原進度<small>'+backupAgo()+'</small>');
   bk.addEventListener('click',openBackup);
   mapEl.appendChild(bk);
@@ -715,7 +745,7 @@ function boardStatus(L){
   p.textContent=st.done?(stale(L)?'☄️ 航道上有隕石！玩一輪就能清除，送 '+ROCK_GEM+' 💎。':'')+
       (st.stars>=STAR_MAX?'🏅 過關了，複習星星 '+starStr(st.stars)+' 收集滿了！':'🏅 過關了！複習一輪第一遍全對就拿 ⭐（'+starStr(st.stars)+'），⭐ 越多，打要塞時護盾越多。'):
     st.pending>0?'飛船有 '+st.pending+' 格要前進…':
-    st.pos>1?'飛船前進了 '+(st.pos-1)+' 格，再 '+(N-st.pos)+' 格就到補給箱 📦':'答對一題，飛船前進一格，飛 '+(N-1)+' 格到補給箱 📦';
+    (st.pos>1?'飛船前進了 '+(st.pos-1)+' 格，再 '+(N-st.pos)+' 格就到補給箱 📦':'答對一題，飛船前進一格，飛 '+(N-1)+' 格到補給箱 📦')+'　🆕 新路線：每題水晶 ×2！';
 }
 function markPast(p){boardEl.querySelectorAll('.stone').forEach(function(s){var n=+s.dataset.n;s.classList.toggle('past',n<p&&n>1)})}
 function placeToken(n,how){
@@ -822,23 +852,35 @@ function openBackup(){
   done.appendChild(bClose);c.appendChild(done);
 }
 
+/* 星球過關：補給箱先搖一秒，然後爆開、巨大的徽章旋轉登場、背景光芒轉動、連放三波煙火，
+   下面一排徽章收藏格，新的那一格最後才亮起來。回星圖時這枚徽章會閃幾下、標 NEW。 */
 function lessonClear(L){
-  sfxFanfare();confetti(140);
   addGems(CLEAR_GEM);
+  save.fresh=L.id;persist();
   var opened=CHECKS.filter(function(cp){return cp.lessons.indexOf(L.id)>=0&&cpOpen(cp)&&!save.cups[cp.id]})[0];
-  var up=rankUp();
-  var card=openModal();
-  card.appendChild(el('div','done',
-    '<div class="big"><span class="chest">📦</span></div><h2>'+lname(L)+'星球過關！</h2>'+
-    '<p>飛船抵達補給箱！打開來看看：</p>'+
-    '<div class="loot"><span>'+L.icon+' '+lname(L)+'星球徽章</span><span>+'+CLEAR_GEM+' 💎</span></div>'+
-    (up?'<div class="rankup">'+saberHtml(save.saber,1)+'　升級為「'+up+'」！</div>':'')+
-    (opened?'<p><b>'+cpRange(opened)+'都過關了！'+opened.icon+' '+opened.name+'可以進攻了，<br>回星圖去拿下'+opened.cup+'！</b></p>':
-      '<p>之後回來複習，一輪第一遍全對可以拿 ⭐，<br>⭐ 越多，打要塞的時候護盾越多！</p>')));
-  setTimeout(function(){var c=$('.chest',card);if(c)c.textContent='🏅'},900);
-  var t=el('div','redo'),b=el('button','btn gold',opened?'去進攻'+opened.name+' →':'太棒了！');
-  b.addEventListener('click',function(){closeModal();if(opened)goMap();else goBoard(L)});
-  t.appendChild(b);card.appendChild(t);focusIf(b);
+  var up=rankUp(),got=doneCount();
+  var card=openModal(),m=modal;card.classList.add('cele');
+  card.appendChild(el('div','rays'));
+  var box=el('div','done','<div class="big"><span class="shake">📦</span></div><h2>補給箱開啟中…</h2>');
+  card.appendChild(box);
+  [0,250,500,750].forEach(function(t){setTimeout(function(){if(modal===m)tone(140+t/5,0,0.12,0.08,'square')},t)});
+  setTimeout(function(){
+    if(modal!==m)return;
+    card.classList.add('open');
+    box.innerHTML='<div class="bigbadge" style="--h:'+L.hue+'">'+L.icon+'</div>'+
+      '<p class="getline">✦ 獲得新徽章 ✦</p><h2>'+lname(L)+'〈'+esc(L.title)+'〉星球徽章</h2>'+
+      '<div class="badgerow">'+LESSONS.map(function(x){return '<span class="'+(LS(x.id).done?'on':'')+(x.id===L.id?' new':'')+'">'+x.icon+'</span>'}).join('')+'</div>'+
+      '<p>星球徽章 <b>'+got+' / '+LESSONS.length+'</b>'+(got===LESSONS.length?'　全部收集完成！':'')+'</p>'+
+      '<div class="loot"><span>+'+CLEAR_GEM+' 💎</span></div>'+
+      (up?'<div class="rankup">'+saberHtml(save.saber,1)+'　升級為「'+up+'」！</div>':'')+
+      (opened?'<p><b>'+cpRange(opened)+'都過關了！'+opened.icon+' '+opened.name+'可以進攻了，<br>回星圖去拿下'+opened.cup+'！</b></p>':
+        got<LESSONS.length?'<p>下一顆星球是新路線，每題水晶 ×2！</p>':'<p>之後回來複習，一輪第一遍全對可以拿 ⭐，<br>⭐ 越多，打要塞的時候護盾越多！</p>');
+    sfxSaber();setTimeout(sfxFanfare,250);
+    confetti(170);setTimeout(function(){confetti(130)},550);setTimeout(function(){confetti(170)},1150);
+    var t=el('div','redo'),b=el('button','btn gold',opened?'去進攻'+opened.name+' →':'太棒了！');
+    b.addEventListener('click',function(){closeModal();if(opened)goMap();else goBoard(L)});
+    t.appendChild(b);box.appendChild(t);focusIf(b);
+  },1000);
 }
 
 /* ---------- 出題 ---------- */
@@ -848,21 +890,31 @@ function lessonSet(L,type){
   /* 還沒答對過的先出，所有題目輪流出現 */
   return shuffle(items).sort(function(a,b){return (st.ok[a.key]|0)-(st.ok[b.key]|0)}).slice(0,PER[type]);
 }
+/* 要塞出題：
+   - 之前答錯過的（不熟的）每種題型最多占三分之一，其餘從整個範圍抽
+   - 上一場考過的題目排到最後才抽，連續挑戰時不會一直看到同一批題目
+   - 同一個字、同一個語詞一場只出現一次（例如注音題考了「設計」的「設」，語詞題就不再考「設計」） */
 function testSet(cp){
-  function take(type,n){
+  var recent={};(save.recent[cp.id]||[]).forEach(function(k){recent[k]=1});
+  var usedC={},usedW={},out=[];
+  function free(q){return !(q.type!=='word'&&usedC[q.x.c])&&!usedW[q.x.w]}
+  function mark(q){if(q.type!=='word')usedC[q.x.c]=1;usedW[q.x.w]=1;out.push(q)}
+  function byRecent(a,b){return (recent[a.key]|0)-(recent[b.key]|0)}
+  ['zy','word','fix'].forEach(function(type){
+    var n=cp.n[type],got=0;
     var all=Object.keys(ITEMS).map(function(k){return ITEMS[k]}).filter(function(q){return q.type===type&&cp.lessons.indexOf(q.L.id)>=0});
-    var weak=shuffle(all.filter(function(q){return save.weak[q.key]})).slice(0,Math.ceil(n/2));  /* 不熟的最多占一半 */
-    var rest=shuffle(all.filter(function(q){return weak.indexOf(q)<0})).slice(0,n-weak.length);
-    return weak.concat(rest);
-  }
-  /* 同一個字不要在同一場考兩次（注音題和錯字題各抽到同一個字時，換掉錯字題） */
-  var zy=take('zy',cp.n.zy),used={};zy.forEach(function(q){used[q.x.c]=1});
-  var fixAll=shuffle(take('fix',cp.n.fix+cp.n.zy)).filter(function(q){return !used[q.x.c]}).slice(0,cp.n.fix);
-  return shuffle(zy.concat(take('word',cp.n.word),fixAll));
+    shuffle(all.filter(function(q){return save.weak[q.key]})).sort(byRecent)
+      .forEach(function(q){if(got<Math.floor(n/3)&&free(q)){mark(q);got++}});
+    shuffle(all.filter(function(q){return !save.weak[q.key]})).sort(byRecent)
+      .forEach(function(q){if(got<n&&free(q)){mark(q);got++}});
+    shuffle(all).forEach(function(q){if(got<n&&out.indexOf(q)<0&&free(q)){mark(q);got++}});   /* 範圍不夠大時補滿 */
+  });
+  save.recent[cp.id]=out.map(function(q){return q.key});persist();
+  return shuffle(out);
 }
 function startQuiz(mode,L,cp){
-  G={mode:mode,L:L||null,cp:cp||null,qs:[],i:0,gain:0,steps:0,retry:[],round:0,missed:{},hearts:SHIELDS,right:0,firstMiss:0};
-  if(mode==='test'){G.hearts=G.maxHearts=SHIELDS+bonusShields(cp);G.intro=true}
+  G={mode:mode,L:L||null,cp:cp||null,qs:[],i:0,gain:0,steps:0,retry:[],round:0,missed:{},hearts:0,right:0,firstMiss:0};
+  if(mode==='test'){G.hearts=G.maxHearts=cp.shields+bonusShields(cp);G.intro=true}
   else{G.review=LS(L.id).done;G.rocky=stale(L)}
   var title=mode==='test'?cp.icon+' '+cp.name:MODE_NAME[mode];
   show('stage',title,mode==='test'?goMap:function(){goBoard(L)},mode==='test'?'‹ 星圖':'‹ 航道');
@@ -912,14 +964,14 @@ function qtag(q){
   var n='第 '+(G.i+1)+' / '+G.qs.length+' 題';
   var kind={zy:'國字注音',word:'語詞',fix:'錯字偵探'}[q.type];
   if(G.mode==='test')return el('span','qtag final',G.cp.icon+' '+G.cp.name+'　'+lname(q.L)+' '+kind+'　'+n);
-  return el('span','qtag',(G.round?'🔁 複習　':'')+n);
+  return el('span','qtag',(G.round?'🔁 複習　':'')+(!LS(G.L.id).done?'🆕 新路線 💎×2　':'')+n);
 }
 function stepChip(){return G.mode!=='test'&&!LS(G.L.id).done?'<span class="stepchip">🚀 +1 格</span>':''}
 
 /* 記錄結果。right：這一題一次就做對 */
 function answered(q,right){
   if(G.mode==='test'){
-    if(right){G.right++;addGems(2)}
+    if(right){G.right++;addGems(2);delete save.weak[q.key];persist()}   /* 在要塞答對了，就不再算不熟 */
     else{G.hearts--;G.missed[q.key]=1;save.weak[q.key]=1;persist();renderHearts(true)}
     return;
   }
@@ -936,7 +988,8 @@ function answered(q,right){
   persist();
 }
 function lossNote(){return G.mode==='test'?'<br>少了一面 🛡️，還有 '+Math.max(0,G.hearts)+' 面。':'<br>待會兒再練一次就記住了。'}
-function reward(n){if(G.mode!=='test')addGems(G.round?1:n)}
+/* 練習的水晶：還沒過關的星球（新路線）每題 ×2，讓練新課比重玩要塞划算 */
+function reward(n){if(G.mode==='test')return;var base=G.round?1:n;addGems(LS(G.L.id).done?base:base*NEW_BONUS)}
 
 /* 一排選項按鈕。label(v) 產生按鈕內容；done(right,v) 在選完後呼叫 */
 function optGrid(card,cls,values,answer,label,done){
@@ -1115,7 +1168,8 @@ function testIntro(){
   var card=el('div','card done');
   card.appendChild(el('div','big',cp.icon));
   card.appendChild(el('h2',null,cp.name+'（'+cpRange(cp)+'）'));
-  card.appendChild(el('p',null,'一共 '+n+' 題，三種題型都有。答錯會少一面護盾，護盾用完就撤退，下次再來。<br>攻下就能拿到「'+cp.cup+'」！'));
+  card.appendChild(el('p',null,'一共 '+n+' 題，三種題型都有。答錯會少一面護盾，護盾用完就撤退，下次再來。<br>'+
+    (save.cups[cp.id]?'已經攻下過了，這次攻下送 '+cpBonus(cp)+' 💎（第一次的三分之一）。':'攻下就能拿到「'+cp.cup+'」和 '+cp.gem+' 💎！')));
   card.appendChild(el('div','loot','<span>'+'🛡️'.repeat(G.hearts)+'　'+G.hearts+' 面護盾</span>'+(b?'<span>⭐ 複習星星多送 '+b+' 面</span>':'')));
   card.appendChild(el('p',null,b>=3?'複習星星收集得超多，帶著滿滿的護盾出發吧！':
     '現在有 '+stars+' 顆 ⭐。每收集 '+per+' 顆 ⭐ 就多一面 🛡️（最多多 3 面）。<br>想多帶護盾，可以先回各星球複習拿星星。'));
@@ -1126,9 +1180,9 @@ function testIntro(){
 }
 function testWin(){
   bar.style.width='100%';
-  var cp=G.cp,first=!save.cups[cp.id];
+  var cp=G.cp,first=!save.cups[cp.id],bonus=cpBonus(cp);
   save.cups[cp.id]={shields:G.hearts,date:today()};
-  persist();addGems(cp.gem);
+  persist();addGems(bonus);
   var up=rankUp();
   stage.innerHTML='';
   var card=el('div','card done');
@@ -1136,7 +1190,8 @@ function testWin(){
   card.appendChild(el('h2',null,cp.name+'攻下了！'));
   card.appendChild(el('p',null,(first?'你贏得了':'你又一次贏得')+'「'+cp.cup+'」！<br>'+cpRange(cp)+'的生字和語詞都難不倒你了。'+
     (cp.id==='mid'&&!save.cups.final?'<br>繼續飛向第十課，黑暗要塞在銀河盡頭等著你！':'')));
-  card.appendChild(el('div','loot','<span>'+cp.medal+' '+cp.cup+'</span><span>🛡️ 剩 '+G.hearts+' 面護盾</span><span>+'+cp.gem+' 💎</span>'));
+  card.appendChild(el('div','loot','<span>'+cp.medal+' '+cp.cup+'</span><span>🛡️ 剩 '+G.hearts+' 面護盾</span><span>+'+bonus+' 💎</span>'));
+  if(!first)card.appendChild(el('p',null,nextNew()?'重玩的過關獎勵是第一次的三分之一。<br>想多拿水晶？還沒過關的星球是新路線，每題水晶 ×2！':'重玩的過關獎勵是第一次的三分之一。'));
   if(up)card.appendChild(el('div','rankup',saberHtml(save.saber,1)+'　升級為「'+up+'」！'));
   if(cp.prize)card.appendChild(el('p','prize','🎁 '+esc(cp.prize)));
   var mb=missBox();if(mb)card.appendChild(mb);
