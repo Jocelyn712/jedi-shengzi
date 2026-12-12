@@ -393,10 +393,22 @@ var SABERS=[['blue','藍色光劍','#4FC3FF',0],['green','綠色光劍','#5BE49B
 /* 絕地基地：蓋在星圖最下面、學院旁邊的空地，一樣一樣蓋起來。沒蓋的時候星圖跟原本一樣。
    位置是 [x, 學院下方第幾格]，不要改 id（存檔記的是 id） */
 var BASE=[['pad','🛬','停機坪',500,13,5],['radar','📡','雷達站',700,87,5],['gym','🏋️','訓練場',900,33,5],['lab','🧪','實驗室',1200,67,5],
-  ['tower','🗼','衛星塔',1500,22,17],['temple','🏛️','絕地神殿',2200,50,17],['gate','🌌','星際之門',3000,78,17]];
+  ['tower','🗼','衛星塔',1500,22,17],['temple','🏛️','絕地神殿',2200,50,17],['gate','🌌','星際之門',3000,78,17],
+  /* 福爾摩沙基地（2026-12 加，配合社會星系五上）：第 7 欄是買到時跳出的社會小知識，蓋在第三排 */
+  ['ship','⛵','荷蘭帆船',600,13,29,'1624 年荷蘭人坐帆船來到臺南大員，做轉口貿易。'],
+  ['rice','🌾','嘉南稻田',800,37,29,'嘉南平原是臺灣最大的平原，是重要的稻米產地。'],
+  ['fort','🏰','熱蘭遮城',1000,63,29,'熱蘭遮城就是今天臺南的安平古堡。'],
+  ['train','🚂','劉銘傳火車',1400,87,29,'首任巡撫劉銘傳在臺灣蓋鐵路，從基隆通到新竹。']];
 var FRIENDS=[['🤖','小機器人',30],['🛸','飛碟',40],['👽','外星朋友',50],['🛰️','偵察衛星',60],['👾','像素怪獸',70],
   ['🐙','星際章魚',80],['🧑‍🚀','太空人',90],['🦖','恐龍戰士',100],['🐸','沼澤星長老',120],['🦅','太空老鷹',140],
-  ['🐉','星雲巨龍',160],['🦄','銀河獨角獸',180],['🌟','超新星',220],['🪐','整顆行星',300]];
+  ['🐉','星雲巨龍',160],['🦄','銀河獨角獸',180],['🌟','超新星',220],['🪐','整顆行星',300],
+  /* 福爾摩沙夥伴（2026-12 加，配合社會星系五上）：第 4 欄是邀請時跳出的社會小知識 */
+  ['🐚','貝塚貝殼',60,'史前人把吃剩的貝殼堆成小山，叫做貝塚。'],
+  ['🐟','蘭嶼飛魚',90,'雅美族（達悟族）春夏有飛魚季，划拼板舟出海捕魚。'],
+  ['🦌','臺灣梅花鹿',110,'荷蘭時期，臺灣的鹿皮大量賣到日本。'],
+  ['🏺','人面陶罐',150,'十三行文化的人會煉鐵，還做出人面陶罐。'],
+  ['🐋','黑潮鯨魚',200,'黑潮是一股暖流，從南往北流過臺灣東邊，帶來豐富的魚群。'],
+  ['🥷','赤影小跟班',250,'赤影的手下被你收服了！他說以後要幫你開飛船。']];
 var CN=['零','一','二','三','四','五','六','七','八','九','十','十一','十二'];
 
 /* ---------- 小工具 ---------- */
@@ -628,7 +640,9 @@ function worldMap(){
     stops.push({L:L,x:i%2?72:28});
     CHECKS.forEach(function(cp){if(cp.after===L.id)stops.push({cp:cp,x:50})});
   });
-  var H0=24+stops.length*25,H=H0+(save.base.length?28:0),start=[50,H0-8],pts=[start];   /* 有蓋基地才往下多一塊空地 */
+  var baseRow=0;BASE.forEach(function(b){if(save.base.indexOf(b[0])>=0)baseRow=Math.max(baseRow,b[5])});
+  var baseH=!save.base.length?0:(baseRow>17?40:28);   /* 有蓋基地才往下多一塊空地；第三排（福爾摩沙基地）有蓋再加高 */
+  var H0=24+stops.length*25,H=H0+baseH,start=[50,H0-8],pts=[start];
   stops.forEach(function(s,i){s.y=H0-8-(i+1)*25;pts.push([s.x,s.y])});
   var d='M'+start[0]+' '+start[1];
   for(var i=1;i<pts.length;i++){var a=pts[i-1],b=pts[i],my=(a[1]+b[1])/2;d+=' C'+a[0]+' '+my+' '+b[0]+' '+my+' '+b[0]+' '+b[1]}
@@ -660,7 +674,7 @@ function worldMap(){
   });
 
   if(save.base.length){
-    w.querySelector('svg').insertAdjacentHTML('afterbegin','<rect x="3" y="'+(H0-1)+'" width="94" height="26" rx="5" fill="var(--saber)" fill-opacity=".07" stroke="var(--saber)" stroke-opacity=".35" stroke-width=".4" stroke-dasharray="1.5 1.5"/>');
+    w.querySelector('svg').insertAdjacentHTML('afterbegin','<rect x="3" y="'+(H0-1)+'" width="94" height="'+(baseH-2)+'" rx="5" fill="var(--saber)" fill-opacity=".07" stroke="var(--saber)" stroke-opacity=".35" stroke-width=".4" stroke-dasharray="1.5 1.5"/>');
     BASE.forEach(function(b){if(save.base.indexOf(b[0])<0)return;
       w.appendChild(el('span','deco base',b[1]+'<small>'+b[2]+'</small>')).style.cssText=pos(b[4],H0+b[5],H)});
   }
@@ -1279,8 +1293,10 @@ function goShop(keep){
   shopEl.appendChild(el('div','hero','<h1>🛒 補給站</h1><p>用水晶換新的光劍（整個畫面會變成光劍的顏色）、<br>邀請太空夥伴住進星圖幫你開飛船，還可以蓋自己的絕地基地。</p><div class="gain">💎 '+save.gems+'</div>'));
   sabersGrid('⚔️ 光劍',function(sb){return !sb[4]});
   sabersGrid('✨ 特殊光劍',function(sb){return !!sb[4]});
-  friendsGrid();
-  baseGrid();
+  friendsGrid('👾 太空夥伴',function(f){return !f[3]},true);
+  friendsGrid('🏝️ 福爾摩沙夥伴（社會星系）',function(f){return !!f[3]});
+  baseGrid('🏗️ 絕地基地',function(b){return !b[6]},true);
+  baseGrid('🏝️ 福爾摩沙基地（社會星系）',function(b){return !!b[6]});
   shopEl.appendChild(el('p','foot','答對題目、經過航道上的 💎、打開補給箱、攻下要塞都能拿到水晶。'));
   renderScore(false);
   if(keep)window.scrollTo(0,y);
@@ -1309,10 +1325,11 @@ function sabersGrid(title,pick){
   });
   shopEl.appendChild(g1);
 }
-function friendsGrid(){
-  shopEl.appendChild(el('h2','shoph','👾 太空夥伴'));
+function friendsGrid(title,pick,withShip){
+  shopEl.appendChild(el('h2','shoph',title));
+  if(!withShip)shopEl.appendChild(el('p','foot','每邀請一位，就會跳出一則五上社會小知識。'));
   var g2=el('div','shopgrid');
-  [['🚀','飛船',0]].concat(FRIENDS).forEach(function(f){
+  (withShip?[['🚀','飛船',0]]:[]).concat(FRIENDS.filter(pick)).forEach(function(f){
     var e=f[0],own=e==='🚀'||save.friends.indexOf(e)>=0,using=save.walker===e;
     var c=el('div','ware'+(own?'':' locked')+(using?' using':''),'<span class="wico">'+e+'</span><b>'+f[1]+'</b>');
     var b=el('button','btn'+(own&&!using?' main':''));
@@ -1324,7 +1341,7 @@ function friendsGrid(){
       armBuy(b,f[2],label,function(){
         save.friends.push(e);persist();sfxFanfare();confetti(70);goShop(1);
         var card=openModal();
-        card.appendChild(el('div','done','<div class="big"><span class="chest">'+e+'</span></div><h2>'+f[1]+'加入了！</h2><p>回星圖就能看到牠。要不要換牠幫你開飛船？</p>'));
+        card.appendChild(el('div','done','<div class="big"><span class="chest">'+e+'</span></div><h2>'+f[1]+'加入了！</h2><p>'+(f[3]?'<b>📜 '+f[3]+'</b><br>':'')+'回星圖就能看到牠。要不要換牠幫你開飛船？</p>'));
         var r=el('div','redo'),yes=el('button','btn gold','好，換牠！'),no=el('button','btn','先不要');
         yes.addEventListener('click',function(){save.walker=e;persist();closeModal();goShop(1)});
         no.addEventListener('click',closeModal);
@@ -1335,11 +1352,11 @@ function friendsGrid(){
   });
   shopEl.appendChild(g2);
 }
-function baseGrid(){
-  shopEl.appendChild(el('h2','shoph','🏗️ 絕地基地'));
-  shopEl.appendChild(el('p','foot',save.base.length?'蓋好的建築在星圖最下面、學院旁邊。':'蓋在星圖最下面、學院旁邊的空地，一樣一樣蓋起來。'));
+function baseGrid(title,pick,first){
+  shopEl.appendChild(el('h2','shoph',title));
+  shopEl.appendChild(el('p','foot',first?(save.base.length?'蓋好的建築在星圖最下面、學院旁邊。':'蓋在星圖最下面、學院旁邊的空地，一樣一樣蓋起來。'):'蓋在絕地基地下面的第三排。每蓋一棟，就會跳出一則五上社會小知識。'));
   var g3=el('div','shopgrid');
-  BASE.forEach(function(bd){
+  BASE.filter(pick).forEach(function(bd){
     var k=bd[0],own=save.base.indexOf(k)>=0;
     var c=el('div','ware'+(own?' using':' locked'),'<span class="wico">'+bd[1]+'</span><b>'+bd[2]+'</b>');
     var b=el('button','btn');
@@ -1351,7 +1368,7 @@ function baseGrid(){
         save.base.push(k);save.base=BASE.map(function(x){return x[0]}).filter(function(x){return save.base.indexOf(x)>=0});
         persist();sfxFanfare();confetti(110);goShop(1);
         var card=openModal();
-        card.appendChild(el('div','done','<div class="big"><span class="chest">'+bd[1]+'</span></div><h2>'+bd[2]+'蓋好了！</h2><p>絕地基地 '+save.base.length+' / '+BASE.length+'。回星圖最下面、學院旁邊就能看到。</p>'));
+        card.appendChild(el('div','done','<div class="big"><span class="chest">'+bd[1]+'</span></div><h2>'+bd[2]+'蓋好了！</h2><p>'+(bd[6]?'<b>📜 '+bd[6]+'</b><br>':'')+'絕地基地 '+save.base.length+' / '+BASE.length+'。回星圖最下面、學院旁邊就能看到。</p>'));
         var r=el('div','redo'),go=el('button','btn gold','去星圖看看'),stay=el('button','btn','繼續逛');
         go.addEventListener('click',function(){closeModal();goMap();var w=$('.world',mapEl);if(w)w.scrollIntoView({block:'end'})});
         stay.addEventListener('click',closeModal);
