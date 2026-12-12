@@ -92,6 +92,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-rad
 .saber.double .blade{width:90px}
 .saber.double .blade.rear{border-radius:6px 0 0 6px}
 .saber.sm.double .blade{width:40px}
+/* 赤影雙刃光劍：黑色劍柄、紅光更強 */
+.saber.crimson .hilt{background:linear-gradient(180deg,#3a3d48,#15161c 60%,#000);box-shadow:inset 0 0 0 1.5px #8a1020}
+.saber.crimson .blade{box-shadow:0 0 4px 2px #FF2238,0 0 16px 6px #FF2238;animation:hum 1.2s ease-in-out infinite}
 /* 十字護手：劍柄前端左右各一小段劍身 */
 .saber.cross .hilt{position:relative}
 .saber.cross .hilt::before,.saber.cross .hilt::after{content:"";position:absolute;right:-1px;width:4px;height:13px;border-radius:3px;background:#fff;box-shadow:0 0 3px 1px var(--saber),0 0 9px 3px var(--saber)}
@@ -384,7 +387,9 @@ var RANKS=[['絕地幼徒',0],['絕地學徒',2],['絕地武士',6],['絕地大�
 var SABERS=[['blue','藍色光劍','#4FC3FF',0],['green','綠色光劍','#5BE49B',50],['purple','紫色光劍','#B98CFF',90],['yellow','黃色光劍','#FFD84D',120],
   ['orange','橘色光劍','#FF9F43',150],['white','白色光劍','#F2F5FF',200],['red','紅色光劍','#FF4D5E',260],['dark','黑色光劍','#C9D2F0',400],
   /* 特殊光劍（第 5 欄是外型）：給存了很多水晶的時候當長期目標 */
-  ['double','雙刃光劍','#FF6B4A',600,'double'],['cross','十字護手光劍','#FF3D5A',800,'cross'],['rainbow','彩虹光劍','#7CF2FF',1500,'rainbow']];
+  ['double','雙刃光劍','#FF6B4A',600,'double'],['cross','十字護手光劍','#FF3D5A',800,'cross'],['rainbow','彩虹光劍','#7CF2FF',1500,'rainbow'],
+  /* 價格 -1：不能買，在社會星系攻下赤影的紅色要塞才拿得到 */
+  ['crimson','赤影雙刃光劍','#FF2238',-1,'double crimson']];
 /* 絕地基地：蓋在星圖最下面、學院旁邊的空地，一樣一樣蓋起來。沒蓋的時候星圖跟原本一樣。
    位置是 [x, 學院下方第幾格]，不要改 id（存檔記的是 id） */
 var BASE=[['pad','🛬','停機坪',500,13,5],['radar','📡','雷達站',700,87,5],['gym','🏋️','訓練場',900,33,5],['lab','🧪','實驗室',1200,67,5],
@@ -468,6 +473,8 @@ function applySave(p){
   if(p.recent&&typeof p.recent==='object')CHECKS.forEach(function(cp){var r=p.recent[cp.id];
     if(Array.isArray(r))s.recent[cp.id]=r.filter(function(k){return typeof k==='string'&&ITEMS[k]})});
   if(typeof p.lastBackup==='string')s.lastBackup=p.lastBackup;
+  /* 社會星系（soc.html）的進度放在同一份存檔，原封不動保留 */
+  if(p.soc&&typeof p.soc==='object'&&!Array.isArray(p.soc))s.soc=p.soc;
   return s;
 }
 var save=blankSave();
@@ -524,7 +531,7 @@ function saberOf(k){return SABERS.filter(function(x){return x[0]===k})[0]||SABER
 function applySaber(){document.documentElement.style.setProperty('--saber',saberOf(save.saber)[2])}
 function saberHtml(k,sm){
   var sb=saberOf(k),type=sb[4]||(k==='dark'?'dark':'');
-  return '<span class="saber '+type+(sm?' sm':'')+'" style="--saber:'+sb[2]+'">'+(type==='double'?'<span class="blade rear"></span>':'')+'<span class="hilt"></span><span class="blade"></span></span>';
+  return '<span class="saber '+type+(sm?' sm':'')+'" style="--saber:'+sb[2]+'">'+(type.indexOf('double')===0?'<span class="blade rear"></span>':'')+'<span class="hilt"></span><span class="blade"></span></span>';
 }
 
 /* ---------- 音效（Web Audio 直接合成，不載檔案） ---------- */
@@ -688,6 +695,7 @@ function worldMap(){
 }
 
 function goMap(){
+  shopFromSoc=false;
   show('map');
   mapEl.innerHTML='';
   var r=rankIdx();
@@ -701,6 +709,9 @@ function goMap(){
   var shopB=el('button','mode','<span class="ico">🛒</span><span class="d"><span class="t">補給站</span>用水晶換光劍、邀請太空夥伴、蓋絕地基地<br>光劍 '+save.sabers.length+' / '+SABERS.length+'　夥伴 '+save.friends.length+' / '+FRIENDS.length+'　基地 '+save.base.length+' / '+BASE.length+'</span><span class="go">›</span>');
   shopB.addEventListener('click',goShop);
   mapEl.appendChild(shopB);
+  var socB=el('a','mode','<span class="ico">🌌</span><span class="d"><span class="t">社會星系：時光檔案保衛戰</span>翰林版五上社會。打敗暗黑武士赤影，水晶一起算！</span><span class="go">›</span>');
+  socB.href='soc.html';socB.style.cssText='text-decoration:none;color:inherit';
+  mapEl.appendChild(socB);
 
   var shelf=el('div','shelf');
   var stars=LESSONS.reduce(function(a,L){return a+LS(L.id).stars},0);
@@ -1262,7 +1273,8 @@ function armBuy(b,price,label,done){
 /* keep：買完東西重畫時停在原本的位置，不跳回最上面 */
 function goShop(keep){
   var y=window.scrollY;
-  show('shop','🛒 補給站',goMap,'‹ 星圖');
+  if(shopFromSoc)show('shop','🛒 補給站',function(){location.href='soc.html'},'‹ 社會星系');
+  else show('shop','🛒 補給站',goMap,'‹ 星圖');
   shopEl.innerHTML='';
   shopEl.appendChild(el('div','hero','<h1>🛒 補給站</h1><p>用水晶換新的光劍（整個畫面會變成光劍的顏色）、<br>邀請太空夥伴住進星圖幫你開飛船，還可以蓋自己的絕地基地。</p><div class="gain">💎 '+save.gems+'</div>'));
   sabersGrid('⚔️ 光劍',function(sb){return !sb[4]});
@@ -1282,6 +1294,7 @@ function sabersGrid(title,pick){
     var b=el('button','btn'+(own&&!using?' main':''));
     if(using){b.textContent='使用中 ✓';b.disabled=true}
     else if(own){b.textContent='換這把';b.addEventListener('click',function(){save.saber=k;persist();applySaber();sfxSaber();goShop(1)})}
+    else if(sb[3]<0){b.textContent='⚔️ 打敗赤影才拿得到';b.disabled=true}   /* 社會星系的紅色要塞獎品 */
     else if(save.gems<sb[3]){b.textContent='💎 '+sb[3];b.disabled=true}   /* 只標價格，不顯示還差幾顆 */
     else{
       var label='💎 '+sb[3]+' 兌換';b.textContent=label;
@@ -1350,7 +1363,16 @@ function baseGrid(){
   shopEl.appendChild(g3);
 }
 
-applySaber();syncSound();renderScore(false);goMap();
+/* 社會星系和學院共用存檔：從社會星系回來（或另一個分頁改了存檔）就重新讀 */
+function reloadSave(){
+  try{var raw=localStorage.getItem(KEY);if(raw)save=applySave(JSON.parse(raw))}catch(e){}
+  applySaber();syncSound();renderScore(false);
+  if(view==='map')goMap();else if(view==='shop')goShop(1);
+}
+window.addEventListener('pageshow',function(e){if(e.persisted)reloadSave()});
+window.addEventListener('storage',function(e){if(e.key===KEY&&(view==='map'||view==='shop'))reloadSave()});
+var shopFromSoc=location.hash==='#shop-soc';
+applySaber();syncSound();renderScore(false);if(shopFromSoc)goShop();else goMap();
 </script>
 </body>
 </html>

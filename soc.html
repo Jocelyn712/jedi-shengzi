@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>時光檔案保衛戰</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="生字學院">
+<meta name="theme-color" content="#0B1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* 社會星系：和絕地生字學院共用同一份存檔（水晶、光劍一起算），外觀也沿用學院的太空主題。
+   設計原則一樣：不限時、答錯不扣水晶，只有赤影對決會掉護盾。 */
+:root{
+  --saber:#4FC3FF;
+  --bg:#0A0F1F; --surface:#141B33; --surface2:#1B2444; --ink:#EAF0FF; --muted:#9CA8CF; --line:#2B3762;
+  --gold:#FFC94D; --gold-soft:#3A3016; --good:#5BE49B; --good-soft:#15362A; --berry:#FF7A7A; --berry-soft:#3D1E2A;
+  --red:#FF2238;
+  --shadow:0 2px 0 rgba(0,0,0,.35), 0 12px 28px -14px rgba(0,0,0,.9);
+  --r:18px;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 8%,#fff9 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 62%,#fffa 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff7 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 86%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 30%,#fff9 50%,transparent 51%),
+    radial-gradient(60% 40% at 80% 0%,#6B1F2D40,transparent),radial-gradient(50% 35% at 0% 100%,#4A1F6B40,transparent);
+  background-size:260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,100% 100%,100% 100%;
+  background-attachment:fixed}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{margin:0;text-wrap:balance}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:12px}
+a{color:inherit;text-decoration:none}
+.hide{display:none!important}
+.col{display:flex;flex-direction:column;gap:18px}
+
+/* 頂部 */
+.top{display:flex;align-items:center;gap:8px;min-height:44px}
+.back{display:none;align-items:center;gap:4px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:7px 14px 7px 10px;font-size:14px;font-weight:700;box-shadow:var(--shadow);white-space:nowrap}
+.back.on{display:inline-flex}
+.top .title{font-size:15px;font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .spacer{flex:1}
+.iconbtn{background:var(--surface);border:2px solid var(--line);border-radius:999px;width:38px;height:38px;font-size:16px;box-shadow:var(--shadow);flex:none}
+.scorepill{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;color:var(--gold)}
+.scorepill.pop,.hearts.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.hearts{font-size:17px;letter-spacing:1px;white-space:nowrap}
+.hearts .off{filter:grayscale(1);opacity:.28}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--saber);box-shadow:0 0 12px var(--saber);border-radius:999px;transition:width .35s cubic-bezier(.3,1.2,.5,1)}
+
+/* 首頁 */
+.hero{background:linear-gradient(180deg,var(--surface),var(--surface2));border:2px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:22px 20px 18px;text-align:center}
+.hero .ver{display:inline-block;background:var(--surface2);border:1.5px solid var(--line);color:var(--muted);font-size:12px;font-weight:900;padding:5px 12px;border-radius:999px}
+.hero h1{font-size:30px;font-weight:900;margin:10px 0 6px;letter-spacing:.06em}
+.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.rank{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+.rank b{font-size:18px;font-weight:900}
+.rank small{display:block;color:var(--muted);font-size:12px;font-weight:700;width:100%}
+
+/* 光劍（和學院同一套畫法） */
+.saber{display:inline-flex;align-items:center;height:14px;vertical-align:middle}
+.saber .hilt{width:30px;height:12px;border-radius:3px;background:linear-gradient(180deg,#d9dde8,#7c8394 55%,#4b5160);box-shadow:inset -6px 0 0 #2c3140,inset 9px 0 0 #9aa1b3}
+.saber .blade{width:120px;height:6px;border-radius:0 6px 6px 0;background:#fff;box-shadow:0 0 4px 2px var(--saber),0 0 14px 4px var(--saber);animation:hum 2.4s ease-in-out infinite}
+.saber.dark .blade{background:#0b0d14;box-shadow:0 0 0 1.5px #e8ecff,0 0 10px 2px #ffffff55}
+.saber.sm .hilt{width:20px;height:9px}
+.saber.sm .blade{width:58px;height:4px}
+.saber.double .blade{width:90px}
+.saber.double .blade.rear{border-radius:6px 0 0 6px}
+.saber.sm.double .blade{width:40px}
+.saber.crimson .hilt{background:linear-gradient(180deg,#3a3d48,#15161c 60%,#000);box-shadow:inset 0 0 0 1.5px #8a1020}
+.saber.crimson .blade{box-shadow:0 0 4px 2px var(--red),0 0 16px 6px var(--red);animation:hum 1.2s ease-in-out infinite}
+.saber.cross .hilt{position:relative}
+.saber.cross .hilt::before,.saber.cross .hilt::after{content:"";position:absolute;right:-1px;width:4px;height:13px;border-radius:3px;background:#fff;box-shadow:0 0 3px 1px var(--saber),0 0 9px 3px var(--saber)}
+.saber.cross .hilt::before{bottom:100%}
+.saber.cross .hilt::after{top:100%}
+.saber.rainbow .blade{background:linear-gradient(90deg,#ff4d5e,#ff9f43,#ffd84d,#5be49b,#4fc3ff,#b98cff);animation:hum 2.4s ease-in-out infinite,rainbow 3s linear infinite}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+@keyframes hum{0%,100%{opacity:1}50%{opacity:.86}}
+
+/* 赤影 */
+.boss{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#220c16,#120d1e);border:2px solid #5a1a2a;border-radius:22px;padding:12px 16px 12px 10px;box-shadow:var(--shadow),0 0 30px -12px var(--red)}
+.boss .cy{width:96px;height:96px;flex:none}
+.boss .say{flex:1;font-size:15px;font-weight:700;line-height:1.75}
+.boss .say b{color:#FF5468}
+.boss .say small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:4px}
+.cy{overflow:visible}
+.cy .body{animation:float 3.2s ease-in-out infinite;transform-origin:100px 190px}
+.cy .blades{animation:hum 1.1s ease-in-out infinite}
+.cy.hit .body{animation:hit .55s}
+.cy.atk .body{animation:atk .55s}
+.cy.down .body{animation:down 1.2s forwards}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes hit{0%{filter:brightness(3)}25%{transform:translateX(10px) rotate(5deg)}60%{transform:translateX(-4px)}100%{filter:none;transform:none}}
+@keyframes atk{40%{transform:translate(-16px,4px) scale(1.12) rotate(-6deg)}100%{transform:none}}
+@keyframes down{0%{transform:none;opacity:1}100%{transform:translateY(18px) rotate(-12deg) scale(.9);opacity:.35;filter:grayscale(1)}}
+
+/* 單元卡與星球 */
+.unit{background:var(--surface);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:14px}
+.unit h2{font-size:17px;font-weight:900;margin:2px 4px 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.unit h2 small{color:var(--muted);font-size:12px;font-weight:700}
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px 10px 10px;border-radius:16px;background:var(--surface2);border:2px solid var(--line);margin-bottom:10px;transition:transform .12s,border-color .12s}
+.prow .pl{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:28px;position:relative;
+  background:radial-gradient(circle at 34% 30%,hsl(var(--h) 85% 72%),hsl(var(--h) 60% 40%) 55%,hsl(var(--h) 55% 18%));box-shadow:inset -4px -4px 8px #0008}
+.prow.done .pl{box-shadow:inset -4px -4px 8px #0008,0 0 0 3px var(--gold)}
+.prow .pl .rock{position:absolute;left:-8px;top:-8px;font-size:22px}
+.prow .pl .bdg{position:absolute;right:-7px;bottom:-5px;font-size:20px}
+.prow .pt{flex:1;min-width:0}
+.prow .pt b{display:block;font-size:12px;color:var(--muted);font-weight:900}
+.prow .pt span{display:block;font-size:16px;font-weight:900;line-height:1.45}
+.prow .pt i{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:2px}
+.prow .go{flex:none;color:var(--muted);font-size:20px}
+.pips{display:inline-flex;gap:4px;margin-right:6px}
+.pips em{font-style:normal;filter:grayscale(1);opacity:.3}
+.pips em.on{filter:none;opacity:1}
+.duelbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 8px;border-radius:16px;border:2px solid #8a2236;background:linear-gradient(90deg,#2A0F1A,#1B1020);text-align:left;box-shadow:0 0 22px -10px var(--red)}
+.duelbtn .cy{width:58px;height:58px;flex:none}
+.duelbtn .dt{flex:1;min-width:0}
+.duelbtn .dt b{display:block;font-size:17px;font-weight:900}
+.duelbtn .dt i{display:block;font-style:normal;font-size:13px;color:var(--muted);line-height:1.6}
+.duelbtn.locked{border-color:var(--line);box-shadow:none;cursor:default}
+.duelbtn.locked .cy{filter:grayscale(1) brightness(.6)}
+.duelbtn.won{border-color:var(--gold);box-shadow:0 0 20px -10px var(--gold)}
+.duelbtn.final{padding:16px 14px 16px 8px}
+.duelbtn.final .cy{width:78px;height:78px}
+.duelbtn.final .dt b{font-size:20px}
+
+.mode{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;transition:transform .12s,border-color .12s}
+.mode .ico{flex:none;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:var(--surface2);border:1.5px solid var(--line)}
+.mode .t{display:block;font-size:18px;font-weight:900;color:var(--ink);margin-bottom:3px}
+.mode .d{font-size:13px;color:var(--muted);line-height:1.6;min-width:0;flex:1}
+.mode .go{flex:none;font-size:20px;color:var(--muted)}
+.mode.on{border-color:var(--gold)}
+.mode.on .ico{background:var(--gold-soft);border-color:var(--gold)}
+.mode.locked{cursor:default;opacity:.55}
+.mode.locked .ico{filter:grayscale(1)}
+.mode.star{border-color:var(--saber);box-shadow:0 0 0 1px var(--saber),var(--shadow)}
+
+.shelf{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.shelf .fh{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.shelf .fh b{font-size:15px;font-weight:900}
+.shelf .fh span{font-size:13px;color:var(--muted);margin-left:auto}
+.medals{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-end}
+.medal{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:54px}
+.medal b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--surface2);border:2px dashed var(--line);filter:grayscale(1);opacity:.4}
+.medal i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.medal.on b{filter:none;opacity:1;border:3px solid var(--gold);background:var(--gold-soft)}
+.medal.duel b{border-color:#8a2236}
+.medal.duel.on b{border-color:var(--gold)}
+.medal.big b{width:68px;height:68px;font-size:36px}
+.medal.fresh b{animation:fresh 1.1s ease-in-out 4}
+.medal.fresh i::after{content:" NEW";color:var(--gold);font-weight:900}
+@keyframes fresh{0%,100%{transform:scale(1)}50%{transform:scale(1.25);box-shadow:0 0 20px 6px rgba(255,201,77,.75)}}
+
+/* 星球頁 */
+.bhead{display:flex;align-items:center;gap:12px}
+.bhead .nico{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 34% 30%,hsl(var(--h) 85% 72%),hsl(var(--h) 60% 40%) 55%,hsl(var(--h) 55% 18%))}
+.bhead small{display:block;font-size:13px;color:var(--muted);font-weight:900}
+.bhead h2{font-size:21px;font-weight:900;line-height:1.4}
+.memo{border:2px solid var(--gold);background:var(--gold-soft);border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.85}
+.memo .ml{display:block;font-size:12px;font-weight:900;color:var(--gold);letter-spacing:.1em;margin-bottom:4px}
+.memo b{color:var(--gold)}
+
+/* 時光檔案（故事卡） */
+.story{text-align:center}
+.story .se{font-size:64px;line-height:1.1;display:inline-block;animation:chest .6s cubic-bezier(.3,1.6,.5,1)}
+.story h2{font-size:23px;font-weight:900;margin:8px 0 12px}
+.story .sx{text-align:left;font-size:18px;line-height:1.95;margin:0}
+.story .sx b{color:var(--gold)}
+.dots{display:flex;gap:7px;justify-content:center;margin:18px 0 4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--saber);box-shadow:0 0 6px var(--saber)}
+
+/* 題目 */
+.card{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.qtag{display:inline-block;font-size:12px;font-weight:900;color:var(--ink);background:var(--surface2);border:1.5px solid var(--line);padding:5px 11px;border-radius:999px}
+.qtag.duel{border-color:var(--red);color:#FF5468}
+.qtag.redo{border-color:var(--gold);color:var(--gold)}
+.ask{margin:14px 0 0;font-size:14px;font-weight:900;color:var(--muted)}
+.qtext{margin:8px 0 0;font-size:21px;font-weight:900;line-height:1.75}
+.tfopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.mcopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+@media (max-width:520px){.mcopts{grid-template-columns:1fr}}
+.opt2{min-height:64px;border:3px solid var(--line);background:var(--surface2);border-radius:16px;font-size:18px;font-weight:900;padding:10px 14px;line-height:1.45;transition:transform .12s,background .15s,border-color .15s}
+.tfopts .opt2{font-size:20px;min-height:76px}
+.mcopts .opt2{text-align:left}
+.opt2:disabled{cursor:default}
+.opt2.right{background:var(--good-soft);border-color:var(--good);color:var(--good);animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.opt2.wrong{background:var(--berry-soft);border-color:var(--berry);color:var(--berry);animation:shake .4s}
+.opt2.dim{opacity:.45}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* 排順序 */
+.slots{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.slot{display:flex;align-items:center;gap:10px;min-height:48px;border:2px dashed var(--line);border-radius:12px;padding:6px 12px 6px 8px;background:var(--surface2)}
+.slot .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:900;font-size:14px}
+.slot .v{flex:1;font-weight:900;font-size:17px;line-height:1.45}
+.slot .tg{flex:none;font-size:13px;color:var(--gold);font-weight:900}
+.slot.fill{border-style:solid;border-color:var(--saber);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.slot.fill .n{background:var(--saber);color:#06101F}
+.pool{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.chipbtn{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-size:17px;font-weight:900;box-shadow:var(--shadow);line-height:1.4;text-align:left}
+.chipbtn.wrong{animation:shake .4s;border-color:var(--berry);color:var(--berry)}
+.hintline{min-height:1.6em;margin:12px 0 0;font-size:14px;font-weight:700;color:var(--gold);line-height:1.6}
+/* 配對 */
+.match{display:grid;grid-template-columns:1fr 1.25fr;gap:10px 12px;margin-top:16px;align-items:start}
+.match .cm{display:flex;flex-direction:column;gap:10px}
+.mbtn{min-height:58px;border:2px solid var(--line);background:var(--surface2);border-radius:14px;padding:8px 12px;font-size:16px;font-weight:900;line-height:1.45;text-align:left;transition:border-color .12s,background .12s}
+.cm.l .mbtn{background:var(--surface);border-width:3px}
+.mbtn.sel{border-color:var(--saber);box-shadow:0 0 0 2px var(--saber),0 0 14px var(--saber)}
+.mbtn.wrong{animation:shake .4s;border-color:var(--berry)}
+.mbtn:disabled{cursor:default}
+.mbtn.m0{border-color:#5BE49B;background:#15362A;color:#9BF5C3}
+.mbtn.m1{border-color:#4FC3FF;background:#0F2A3F;color:#A8E2FF}
+.mbtn.m2{border-color:#B98CFF;background:#2A1C45;color:#DCC6FF}
+.mbtn.m3{border-color:#FFC94D;background:#3A3016;color:#FFE39C}
+.mbtn.m4{border-color:#FF9F43;background:#3A2410;color:#FFD0A0}
+@media (hover:hover) and (pointer:fine){
+  body.hov .opt2:hover:not(:disabled),body.hov .chipbtn:hover,body.hov .mbtn:hover:not(:disabled){border-color:var(--saber)}
+  body.hov .mode:hover:not(.locked),body.hov .prow:hover{transform:translateY(-2px);border-color:var(--saber)}
+  body.hov .btn:hover:not(:disabled){transform:translateY(-2px)}
+}
+
+/* 對決畫面 */
+.duelhead{position:relative;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#220c16,#120d1e);border:2px solid #5a1a2a;border-radius:20px;padding:10px 16px 10px 8px;box-shadow:0 0 30px -12px var(--red)}
+.duelhead .cy{width:100px;height:100px;flex:none}
+.duelhead .dinfo{flex:1;min-width:0}
+.duelhead .dinfo b{font-size:16px;font-weight:900;color:#FF5468}
+.duelhead .dinfo p{margin:6px 0 0;font-size:14px;font-weight:700;line-height:1.6;min-height:1.6em}
+.hp{display:flex;gap:3px;margin-top:8px}
+.hp i{flex:1;height:10px;border-radius:3px;background:var(--red);box-shadow:0 0 6px var(--red);transition:background .3s,box-shadow .3s}
+.hp i.off{background:var(--line);box-shadow:none}
+.slash{position:absolute;left:4px;top:52px;width:108px;height:5px;border-radius:5px;background:#fff;box-shadow:0 0 6px 3px var(--saber),0 0 18px 6px var(--saber);transform:rotate(-35deg) scaleX(0);transform-origin:left center;animation:slash .4s ease-out forwards;pointer-events:none}
+@keyframes slash{0%{transform:rotate(-35deg) scaleX(0);opacity:1}60%{transform:rotate(-35deg) scaleX(1);opacity:1}100%{transform:rotate(-35deg) scaleX(1);opacity:0}}
+
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:2px solid var(--line);background:var(--surface2);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:900;box-shadow:var(--shadow);transition:transform .12s;display:inline-block;text-align:center}
+.btn.main{background:var(--saber);border-color:var(--saber);color:#06101F}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2a1a00}
+.btn.red{background:#B3122A;border-color:#FF2238;color:#fff}
+.btn.full{flex:1}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:900;line-height:1.8;animation:grow .3s}
+.fb.ok{background:var(--good-soft);color:var(--good)}
+.fb.no{background:var(--gold-soft);color:var(--ink)}
+.fb small{display:block;font-weight:500;color:var(--ink);opacity:.85;margin-top:4px;font-size:15px;line-height:1.8}
+@keyframes grow{0%{transform:scale(.6) translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+
+/* 結算 */
+.done{text-align:center}
+.done .big{font-size:64px;line-height:1.1}
+.done h2{font-size:26px;font-weight:900;margin:10px 0 6px}
+.done p{color:var(--muted);font-size:15px;line-height:1.8;margin:0 0 18px}
+.gain{font-size:34px;font-weight:900;color:var(--gold);margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.redo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.loot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 16px}
+.loot>span{background:var(--gold-soft);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:900}
+.rankup{margin:0 0 16px;padding:12px;border-radius:14px;border:2px solid var(--saber);box-shadow:0 0 18px -4px var(--saber);font-weight:900;font-size:17px}
+.misscard{margin:4px 0 18px;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left}
+.misslab{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.1em;margin-bottom:6px}
+.misscard li{font-size:14px;line-height:1.7;margin:4px 0}
+.misscard li b{color:var(--gold)}
+.misscard ul{margin:0;padding-left:1.2em}
+.chest{display:inline-block;animation:chest .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes chest{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.shake{display:inline-block;animation:boxShake .12s linear infinite}
+@keyframes boxShake{0%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.08)}100%{transform:rotate(-9deg) scale(1)}}
+.bigbadge{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:78px;line-height:1;margin:18px auto 0;
+  background:radial-gradient(circle at 34% 30%,hsl(var(--h) 85% 72%),hsl(var(--h) 60% 40%) 55%,hsl(var(--h) 55% 18%));
+  animation:badgeIn 1.1s cubic-bezier(.3,1.5,.5,1) both,badgeGlow 2s ease-in-out 1.1s infinite}
+@keyframes badgeIn{0%{transform:scale(0) rotate(-540deg)}70%{transform:scale(1.25) rotate(12deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes badgeGlow{0%,100%{box-shadow:0 0 0 8px var(--gold),0 0 0 13px #0009,0 0 30px 10px rgba(255,201,77,.45)}50%{box-shadow:0 0 0 8px var(--gold),0 0 0 13px #0009,0 0 64px 24px rgba(255,201,77,.85)}}
+.getline{margin:22px 0 2px!important;font-size:16px!important;font-weight:900;letter-spacing:.25em;color:var(--gold)!important}
+.award{margin:10px auto 18px;padding:18px 10px;border-radius:16px;background:#1a0710;border:2px solid var(--red);box-shadow:0 0 30px -6px var(--red)}
+.award .saber{transform:scale(1.25)}
+
+.listcard{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.listcard summary{cursor:pointer;font-weight:900;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px}
+.listcard summary::-webkit-details-marker{display:none}
+.listcard summary::before{content:"▸";color:var(--saber);transition:transform .2s}
+.listcard[open] summary::before{transform:rotate(90deg)}
+.listcard h3{font-size:14px;margin:16px 0 6px;color:var(--muted)}
+.listcard p,.listcard li{font-size:14px;line-height:1.8;color:var(--ink)}
+.listcard ol,.listcard ul{padding-left:1.3em;margin:6px 0}
+.foot{color:var(--muted);font-size:12px;line-height:1.8;text-align:center}
+.linkrow{display:flex;gap:10px;flex-wrap:wrap}
+.linkrow .mode{flex:1;min-width:240px}
+
+.modal{position:fixed;inset:0;background:rgba(4,6,14,.75);display:grid;place-items:center;padding:16px;z-index:40;animation:fade .2s}
+.modal .card{width:100%;max-width:540px;max-height:calc(100dvh - 32px);overflow:auto}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="back" id="back">‹ 星系</button>
+    <div class="title" id="toptitle"></div>
+    <div class="spacer"></div>
+    <div class="hearts hide" id="hearts"></div>
+    <button class="iconbtn" id="sound" title="音效開關" aria-label="音效開關">🔊</button>
+    <button class="scorepill" id="score" title="補給站" aria-label="補給站">💎 0</button>
+  </div>
+  <div class="bar hide" id="barwrap"><i id="bar"></i></div>
+  <div id="home" class="col"></div>
+  <div id="planet" class="col hide"></div>
+  <div id="stage" class="col hide"></div>
+</div>
+
+<script src="soc-data.js"></script>
+<script>
+/* ---------- 遊戲設定 ---------- */
+/* 和絕地生字學院共用同一份存檔：水晶（gems）、光劍（sabers/saber）、音效（muted）一起算，
+   社會的進度放在存檔裡的 soc 欄位。學院那邊的 applySave 會保留 soc，不會蓋掉。 */
+var KEY='jedi-shengzi-nani5-v1';
+var PER={tf:8,mc:8};          /* 每一關抽幾題；第三關是全部的排序／配對題 */
+var MAXROUND=3;               /* 答錯的題目最多再練三輪 */
+var STAR_MAX=3, STALE_DAYS=3;
+/* 水晶：新星球每題 2、過關的星球每題 1、再挑戰答對 1；讀完時光檔案 5、第一次過關卡 10（重玩 3）、星球補給箱 20、清除隕石 10。
+   10 顆星球第一次全部飛完加上對決，大約 1,200 💎，和國語六課差不多。 */
+var GEM={q:2,qOld:1,redo:1,story:5,stage:10,stageAgain:3,chest:20,rock:10};
+var STAGES=[
+  {k:'tf',ico:'🔍',name:'第一關　真假檔案',d:'是真的歷史，還是被赤影竄改的假檔案？'},
+  {k:'mc',ico:'💬',name:'第二關　時空問答',d:'從選項裡找出正確答案'},
+  {k:'s3',ico:'🧩',name:'第三關　修復時間軸',d:'把事件排回正確順序、把線索配成一對'}];
+/* 赤影對決：單元對決 10 題 4 面護盾，紅色要塞 20 題 5 面護盾；星球的 ⭐ 平均每顆 1 顆就多帶 1 面，最多多 3 面 */
+var DUEL={unit:{n:10,shields:4,gem:30,s3:1},final:{n:20,shields:5,gem:60,s3:2}};
+var RANKS=[['時光見習生',0],['時光巡守',3],['時光守護者',10],['赤影剋星',99]];
+var SABER_COLOR={blue:'#4FC3FF',green:'#5BE49B',purple:'#B98CFF',yellow:'#FFD84D',orange:'#FF9F43',white:'#F2F5FF',red:'#FF4D5E',dark:'#C9D2F0',
+  double:'#FF6B4A',cross:'#FF3D5A',rainbow:'#7CF2FF',crimson:'#FF2238'};
+var SABER_TYPE={dark:'dark',double:'double',cross:'cross',rainbow:'rainbow',crimson:'double crimson'};
+var CN=['零','一','二','三','四','五','六','七','八','九','十'];
+var NICE=['答對了！','太強了！','完全正確！','赤影嚇了一跳！','記住了！','漂亮！'];
+
+/* ---------- 小工具 ---------- */
+function $(s,r){return (r||document).querySelector(s)}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function daysSince(s){return s?Math.round((new Date(today()+'T00:00:00')-new Date(s+'T00:00:00'))/864e5):0}
+function starStr(n){return '⭐'.repeat(n)+'☆'.repeat(STAR_MAX-n)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function unitOf(id){return SOC_UNITS.filter(function(u){return u.id===id})[0]}
+function pname(p){return '第'+CN[p.u]+'單元・第'+CN[p.n]+'課'}
+
+/* ---------- 題庫整理 ---------- */
+var ITEMS={},BYP={},UNIT_P={};
+SOC_PLANETS.forEach(function(p){
+  BYP[p.id]=p;p.items={tf:[],mc:[],s3:[]};
+  p.tf.forEach(function(r,i){add(p,'tf',i,r,'tf')});
+  p.mc.forEach(function(r,i){add(p,'mc',i,r,'mc')});
+  p.s3.forEach(function(r,i){add(p,'s3',i,r,r.k)});
+});
+function add(p,g,i,r,t){var it={key:p.id+'|'+g+'|'+i,g:g,t:t,p:p,r:r};ITEMS[it.key]=it;p.items[g].push(it)}
+SOC_UNITS.forEach(function(u){UNIT_P[u.id]=SOC_PLANETS.filter(function(p){return p.u===u.id})});
+
+/* ---------- 存檔（和學院共用） ---------- */
+function load(){
+  var o=null;
+  try{var raw=localStorage.getItem(KEY);if(raw)o=JSON.parse(raw)}catch(e){o=null}
+  if(!o||typeof o!=='object'||Array.isArray(o))o={};
+  o.gems=Math.max(0,o.gems|0);
+  var s=o.soc;if(!s||typeof s!=='object'||Array.isArray(s))s={};
+  ['P','duel','weak'].forEach(function(k){if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});
+  s.rankSeen=Math.max(0,Math.min(RANKS.length-1,s.rankSeen|0));
+  if(typeof s.fresh!=='string')s.fresh='';
+  o.soc=s;
+  return o;
+}
+var S=load();
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function PS(id){
+  var P=S.soc.P,s=P[id];
+  if(!s||typeof s!=='object')s=P[id]={};
+  if(!Array.isArray(s.st)||s.st.length!==3)s.st=[false,false,false];
+  s.story=!!s.story;s.done=!!s.done;s.stars=Math.min(STAR_MAX,Math.max(0,s.stars|0));
+  if(typeof s.last!=='string')s.last='';
+  if(!s.ok||typeof s.ok!=='object')s.ok={};
+  return s;
+}
+function stale(p){var st=PS(p.id);return st.done&&daysSince(st.last)>=STALE_DAYS}
+function doneCount(){return SOC_PLANETS.filter(function(p){return PS(p.id).done}).length}
+function unitOpen(uid){return UNIT_P[uid].every(function(p){return PS(p.id).done})}
+function finalOpen(){return SOC_UNITS.every(function(u){return S.soc.duel[u.id]})}
+function rankIdx(){
+  if(S.soc.duel.final)return 3;
+  var d=doneCount(),r=0;
+  for(var i=0;i<3;i++)if(d>=RANKS[i][1])r=i;
+  return r;
+}
+function rankHint(){
+  var r=rankIdx(),d=doneCount();
+  if(r===3)return '你打敗了赤影，時光檔案庫安全了！';
+  if(r===2)return '四場單元對決都贏，再攻下紅色要塞，就是赤影剋星';
+  return '再通過 '+(RANKS[r+1][1]-d)+' 顆星球，升為'+RANKS[r+1][0];
+}
+function rankUp(){var r=rankIdx();if(r>S.soc.rankSeen){S.soc.rankSeen=r;persist();return RANKS[r][0]}return null}
+function saberKey(){return SABER_COLOR[S.saber]?S.saber:'blue'}
+function applySaber(){document.documentElement.style.setProperty('--saber',SABER_COLOR[saberKey()])}
+function saberHtml(k,sm){
+  var type=SABER_TYPE[k]||'';
+  return '<span class="saber '+type+(sm?' sm':'')+'" style="--saber:'+SABER_COLOR[k]+'">'+(type.indexOf('double')===0?'<span class="blade rear"></span>':'')+'<span class="hilt"></span><span class="blade"></span></span>';
+}
+/* 另一個分頁（或從學院回來）改了存檔，就重新讀 */
+function reload(){
+  S=load();applySaber();syncSound();renderScore(false);
+  if(view==='home')goHome();else if(view==='planet'&&curP)goPlanet(curP);
+}
+window.addEventListener('storage',function(e){if(e.key===KEY&&view!=='stage')reload()});
+window.addEventListener('pageshow',function(e){if(e.persisted)reload()});
+
+/* ---------- 赤影（原創角色：紅黑斗篷、雙刃紅光劍的暗黑武士） ---------- */
+var cyN=0;
+function chiying(cls){
+  var id='cy'+(++cyN);
+  return '<svg class="cy '+(cls||'')+'" viewBox="0 0 200 200" aria-hidden="true"><defs>'+
+    '<filter id="'+id+'g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>'+
+    '<linearGradient id="'+id+'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d36"/><stop offset="1" stop-color="#0c0912"/></linearGradient></defs>'+
+    '<g class="body">'+
+    '<path d="M100 22 C68 22 52 48 50 78 C48 104 42 136 30 188 L170 188 C158 136 152 104 150 78 C148 48 132 22 100 22 Z" fill="url(#'+id+'c)" stroke="#5a1424" stroke-width="2.5"/>'+
+    '<path d="M100 40 C80 40 70 58 70 80 C70 102 84 116 100 116 C116 116 130 102 130 80 C130 58 120 40 100 40 Z" fill="#050308"/>'+
+    '<path d="M100 22 L100 40" stroke="#5a1424" stroke-width="2"/>'+
+    '<path d="M64 128 L100 162 L136 128" fill="none" stroke="#b3122a" stroke-width="6" stroke-linejoin="round"/>'+
+    '<path d="M100 162 L100 188" stroke="#b3122a" stroke-width="6"/>'+
+    '<g filter="url(#'+id+'g)"><ellipse cx="88" cy="84" rx="8" ry="3.4" fill="#FFB020" transform="rotate(14 88 84)"/><ellipse cx="112" cy="84" rx="8" ry="3.4" fill="#FFB020" transform="rotate(-14 112 84)"/></g>'+
+    '<ellipse cx="88" cy="84" rx="6" ry="2.2" fill="#FFE08A" transform="rotate(14 88 84)"/><ellipse cx="112" cy="84" rx="6" ry="2.2" fill="#FFE08A" transform="rotate(-14 112 84)"/>'+
+    '<g class="blades" transform="rotate(-16 100 142)">'+
+      '<rect x="-6" y="138" width="88" height="9" rx="4.5" fill="#FF2238" filter="url(#'+id+'g)"/><rect x="118" y="138" width="88" height="9" rx="4.5" fill="#FF2238" filter="url(#'+id+'g)"/>'+
+      '<rect x="-2" y="140" width="84" height="5" rx="2.5" fill="#FFD9DE"/><rect x="118" y="140" width="84" height="5" rx="2.5" fill="#FFD9DE"/>'+
+      '<rect x="80" y="136" width="40" height="13" rx="3" fill="#1b1c22" stroke="#8a1020" stroke-width="2"/>'+
+      '<rect x="96" y="136" width="8" height="13" fill="#6b6f7c"/></g>'+
+    '<circle cx="82" cy="146" r="7" fill="#1a1222" stroke="#3b2a48" stroke-width="2"/><circle cx="118" cy="138" r="7" fill="#1a1222" stroke="#3b2a48" stroke-width="2"/>'+
+    '</g></svg>';
+}
+function bossLine(){
+  if(S.soc.duel.final)return '<b>赤影：</b>……我認輸了。時光檔案還給你們。<small>想再練習，隨時可以回紅色要塞挑戰我。</small>';
+  if(finalOpen())return '<b>赤影：</b>四個星域都被你修好了？到紅色要塞來，我們一決勝負！';
+  for(var i=0;i<SOC_UNITS.length;i++){var u=SOC_UNITS[i];if(!S.soc.duel[u.id])return '<b>赤影：</b>'+esc(u.taunt)+'<small>修好「'+esc(u.name)+'」的每一顆星球，就能和赤影對決。</small>'}
+  return '';
+}
+
+/* ---------- 音效（Web Audio 直接合成） ---------- */
+var AC=null;
+function ac(){
+  if(S.muted)return null;
+  try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}
+}
+function tone(freq,start,dur,vol,type,to){
+  var c=ac();if(!c)return;
+  var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+start;
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.02);
+}
+function sfxTap(){tone(880,0,0.07,0.08,'triangle')}
+function sfxStep(){tone(620,0,0.09,0.08,'triangle',900)}
+function sfxGood(){tone(784,0,0.11,0.13);tone(1175,0.09,0.17,0.11)}
+function sfxDone(){[523,659,784,1047].forEach(function(f,i){tone(f,i*0.08,0.22,0.11)})}
+function sfxOops(){tone(300,0,0.13,0.07,'sine')}
+function sfxGem(){tone(1320,0,0.09,0.08,'triangle');tone(1760,0.06,0.1,0.06,'triangle')}
+function sfxSaber(){tone(110,0,0.5,0.09,'sawtooth',220);tone(220,0.02,0.45,0.05,'square',330)}
+function sfxBoss(){tone(90,0,0.45,0.1,'sawtooth',60);tone(140,0.05,0.35,0.05,'square',90)}
+function sfxFanfare(){[[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76]].forEach(function(n){tone(n[0],n[1],n[1]>.6?.5:.2,0.12,'triangle')})}
+function confetti(n){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cv=el('canvas','confetti'),dpr=Math.min(window.devicePixelRatio||1,2);
+  document.body.appendChild(cv);
+  var W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,c=cv.getContext('2d');
+  var cols=[SABER_COLOR[saberKey()],'#FFC94D','#FFFFFF','#FF2238','#5BE49B'],ps=[];
+  for(var i=0;i<(n||120);i++)ps.push({x:W*(.2+Math.random()*.6),y:H*.42,vx:(Math.random()-.5)*W*.018,vy:-(Math.random()*H*.022+H*.008),
+    r:(3+Math.random()*4)*dpr,a:Math.random()*6,va:(Math.random()-.5)*.3,col:cols[i%cols.length]});
+  var t0=performance.now();
+  (function f(t){
+    var age=t-t0;c.clearRect(0,0,W,H);
+    ps.forEach(function(p){p.vy+=H*.0006;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
+      c.save();c.globalAlpha=Math.max(0,1-age/3600);c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;
+      c.beginPath();for(var k=0;k<8;k++){var rr=k%2?p.r*.42:p.r;c.lineTo(Math.cos(k*Math.PI/4)*rr,Math.sin(k*Math.PI/4)*rr)}c.closePath();c.fill();c.restore()});
+    if(age<3600)requestAnimationFrame(f);else cv.remove();
+  })(t0);
+}
+
+/* ---------- 畫面 ---------- */
+var homeEl=$('#home'),planetEl=$('#planet'),stage=$('#stage'),bar=$('#bar'),barwrap=$('#barwrap'),
+    scoreEl=$('#score'),backBtn=$('#back'),topTitle=$('#toptitle'),soundBtn=$('#sound'),heartsEl=$('#hearts');
+var view='home',backFn=null,modal=null,curP=null,G={};
+document.addEventListener('pointermove',function(e){if(e.pointerType==='mouse')document.body.classList.add('hov')});
+document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')document.body.classList.remove('hov')},true);
+
+function renderScore(popIt){
+  scoreEl.textContent='💎 '+S.gems;
+  if(popIt){scoreEl.classList.remove('pop');void scoreEl.offsetWidth;scoreEl.classList.add('pop')}
+}
+function addGems(n){
+  if(n<=0)return;
+  S.gems+=n;if(G.kind)G.gain+=n;persist();renderScore(true);sfxGem();
+}
+function syncSound(){soundBtn.textContent=S.muted?'🔇':'🔊'}
+function goShop(){location.href='index.html#shop-soc'}
+soundBtn.addEventListener('click',function(){S.muted=!S.muted;persist();syncSound();if(!S.muted)sfxGood()});
+backBtn.addEventListener('click',function(){if(backFn)backFn()});
+scoreEl.addEventListener('click',function(){if(view!=='stage')goShop()});   /* 答題中不跳走 */
+
+function show(v,title,back,backLabel){
+  closeModal();
+  view=v;if(v!=='stage')G={};
+  homeEl.classList.toggle('hide',v!=='home');planetEl.classList.toggle('hide',v!=='planet');stage.classList.toggle('hide',v!=='stage');
+  topTitle.textContent=title||'';
+  backFn=back||null;backBtn.classList.toggle('on',!!back);backBtn.textContent=backLabel||'‹ 星系';
+  barwrap.classList.toggle('hide',v!=='stage'||!G.qs);heartsEl.classList.add('hide');
+  /* 新的一輪從 0 開始，不要從上一輪的 100% 倒退回來 */
+  bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;bar.style.transition='';
+  window.scrollTo(0,0);
+}
+function openModal(){closeModal();modal=el('div','modal');var c=el('div','card');modal.appendChild(c);document.body.appendChild(modal);return c}
+function closeModal(){if(modal){modal.remove();modal=null}}
+
+/* ---------- 首頁：四個星域 ---------- */
+function goHome(){
+  show('home');curP=null;
+  homeEl.innerHTML='';
+  var r=rankIdx();
+  homeEl.appendChild(el('div','hero',
+    '<span class="ver">翰林版 五上 社會 ‧ 絕地學院・社會星系</span>'+
+    '<h1>時光檔案保衛戰</h1>'+
+    '<p>暗黑武士<b style="color:#FF5468">赤影</b>闖進學院的時光檔案庫，<br>把臺灣歷史弄亂，還偷偷改成假的！<br>飛到每顆星球讀檔案、找出假檔案、修好時間軸，<br>最後和赤影對決。水晶和國語一起算！</p>'+
+    '<div class="rank">'+saberHtml(saberKey())+'<b>'+RANKS[r][0]+'</b><small>'+rankHint()+'</small></div>'));
+  var bl=bossLine();
+  if(bl)homeEl.appendChild(el('div','boss',chiying()+'<div class="say">'+bl+'</div>'));
+
+  SOC_UNITS.forEach(function(u){
+    var box=el('div','unit');
+    box.appendChild(el('h2','',u.icon+' 第'+CN[u.id]+'單元　'+esc(u.name)+'<small>'+UNIT_P[u.id].filter(function(p){return PS(p.id).done}).length+' / '+UNIT_P[u.id].length+' 顆星球</small>'));
+    UNIT_P[u.id].forEach(function(p){box.appendChild(planetRow(p))});
+    box.appendChild(duelButton(u.id));
+    homeEl.appendChild(box);
+  });
+  homeEl.appendChild(duelButton('final'));
+
+  var links=el('div','linkrow');
+  var shopB=el('button','mode','<span class="ico">🛒</span><span class="d"><span class="t">補給站</span>用水晶換光劍、太空夥伴、絕地基地（和國語共用）</span><span class="go">›</span>');
+  shopB.addEventListener('click',goShop);
+  var cnB=el('a','mode','<span class="ico">📚</span><span class="d"><span class="t">絕地生字學院</span>回國語星圖練生字</span><span class="go">›</span>');
+  cnB.href='index.html';
+  links.appendChild(shopB);links.appendChild(cnB);
+  homeEl.appendChild(links);
+
+  var stars=SOC_PLANETS.reduce(function(a,p){return a+PS(p.id).stars},0);
+  var shelf=el('div','shelf');
+  shelf.innerHTML='<div class="fh"><b>我的徽章</b><span>星球 '+doneCount()+' / '+SOC_PLANETS.length+'　⭐ '+stars+' / '+SOC_PLANETS.length*STAR_MAX+'</span></div>'+
+    '<div class="medals">'+SOC_PLANETS.map(function(p){
+      return '<span class="medal'+(PS(p.id).done?' on':'')+(S.soc.fresh===p.id?' fresh':'')+'"><b>'+p.icon+'</b><i>'+p.id+'</i></span>'}).join('')+
+    SOC_UNITS.map(function(u){return '<span class="medal duel'+(S.soc.duel[u.id]?' on':'')+'"><b>'+(S.soc.duel[u.id]?'🎖️':'⚔️')+'</b><i>對決'+CN[u.id]+'</i></span>'}).join('')+
+    '<span class="medal big duel'+(S.soc.duel.final?' on':'')+'"><b>'+(S.soc.duel.final?'🏆':'🏯')+'</b><i>紅色要塞</i></span></div>';
+  homeEl.appendChild(shelf);
+  if(S.soc.fresh){S.soc.fresh='';persist()}
+  homeEl.appendChild(parentArea());
+  homeEl.appendChild(el('p','foot','單元與課名依翰林版國小社會 5 上（115 學年度）；故事、題目、解說為自行編寫，非課本原文，考前請對照課本與習作<br>赤影是這個遊戲的原創角色<br>家庭自製練習遊戲，非官方作品'));
+  renderScore(false);
+}
+function planetRow(p){
+  var st=PS(p.id),rock=stale(p);
+  var pips='<span class="pips"><em class="'+(st.story?'on':'')+'">📜</em>'+STAGES.map(function(s,i){return '<em class="'+(st.st[i]?'on':'')+'">'+s.ico+'</em>'}).join('')+'</span>';
+  var line=rock?'☄️ 隕石擋路，回來複習清除 +'+GEM.rock+'💎':st.done?'🏅 '+starStr(st.stars):pips+'🆕 💎×2';
+  var b=el('button','prow'+(st.done?' done':''),
+    '<span class="pl" style="--h:'+p.hue+'">'+p.icon+(rock?'<span class="rock">☄️</span>':'')+(st.done?'<span class="bdg">🏅</span>':'')+'</span>'+
+    '<span class="pt"><b>第'+CN[p.n]+'課</b><span>'+esc(p.title)+'</span><i>'+line+'</i></span><span class="go">›</span>');
+  b.addEventListener('click',function(){goPlanet(p)});
+  return b;
+}
+function duelCfg(id){return id==='final'?DUEL.final:DUEL.unit}
+function duelPlanets(id){return id==='final'?SOC_PLANETS:UNIT_P[id]}
+function bonusShields(id){var ps=duelPlanets(id);return Math.min(3,Math.floor(ps.reduce(function(a,p){return a+PS(p.id).stars},0)/ps.length))}
+function duelButton(id){
+  var fin=id==='final',open=fin?finalOpen():unitOpen(id),won=!!S.soc.duel[id],cfg=duelCfg(id);
+  var name=fin?'🏯 赤影的紅色要塞':'⚔️ 赤影對決',
+      sub=!open?(fin?'🔒 四場單元對決都贏了才會出現':'🔒 這個單元的星球都通過才能挑戰'):
+          won?(fin?'🏆 攻下了！再挑戰一次也可以':'🎖️ 打贏了！再挑戰一次也可以'):
+          '帶 '+(cfg.shields+bonusShields(id))+' 面 🛡️ 出發，'+cfg.n+' 題'+(bonusShields(id)<3?'<br>複習拿 ⭐ 可以多帶 🛡️':'');
+  var b=el('button','duelbtn'+(fin?' final':'')+(open?'':' locked')+(won?' won':''),chiying()+'<span class="dt"><b>'+name+'</b><i>'+sub+'</i></span>');
+  if(open)b.addEventListener('click',function(){duelIntro(id)});else b.disabled=true;
+  return b;
+}
+
+/* ---------- 家長區 ---------- */
+var resetArm=false;
+function parentArea(){
+  var d=el('details','listcard');
+  var weak=Object.keys(S.soc.weak).filter(function(k){return ITEMS[k]&&S.soc.weak[k]>0})
+    .sort(function(a,b){return S.soc.weak[b]-S.soc.weak[a]}).slice(0,15);
+  d.innerHTML='<summary>家長區</summary>'+
+    '<h3>玩法</h3><ul>'+
+    '<li>所有星球都已開放，可以直接從孩子學校上到的課開始。</li>'+
+    '<li>每顆星球：先讀「時光檔案」（故事卡＋記憶口訣），再闖三關：真假檔案（是非）、時空問答（選擇）、修復時間軸（排序與配對）。前一關過了才開下一關。</li>'+
+    '<li>答錯不扣水晶。答錯的題目會在這一關最後「再挑戰」，最多三輪。</li>'+
+    '<li>水晶：新星球每題 2、通過的星球每題 1、再挑戰答對 1；讀完時光檔案 5、第一次過關 10、星球補給箱 20。</li>'+
+    '<li>複習誘因：通過的星球可以玩「⭐ 複習挑戰」，一題都沒錯就拿一顆 ⭐（每顆最多 3 顆），⭐ 越多，對決時護盾越多。通過的星球 3 天沒回來會出現 ☄️ 隕石，回來玩一輪就清除。</li>'+
+    '<li>赤影對決：一個單元的星球都通過後開放，答錯掉一面護盾。四場都贏後開放紅色要塞，攻下可得「赤影雙刃光劍」（在補給站換上）。</li>'+
+    '<li>水晶、光劍和國語「絕地生字學院」共用同一份存檔；備份請到學院首頁的「備份／還原進度」，社會進度也會一起備份。</li></ul>'+
+    '<h3>最常答錯的題目</h3>'+(weak.length?'<ol>'+weak.map(function(k){var it=ITEMS[k];return '<li>'+esc(it.p.id)+'　'+esc(itemText(it))+'（錯 '+S.soc.weak[k]+' 次）<br><small style="color:var(--muted)">'+itemAnswer(it)+'</small></li>'}).join('')+'</ol>':'<p>目前還沒有答錯的紀錄。</p>')+
+    '<h3>題目來源</h3><p>單元與課名依「翰林版國小社會 5 上」115 學年度學校課程計畫（第五單元「製作小書」是專題實作，沒有出題）；故事、題目、解說是依各課重點自行編寫，不是課本原文。課本版本可能每年微調，考前請對照課本和習作。</p>';
+  var rb=el('button','btn','清除社會進度（水晶和光劍不受影響）');
+  rb.addEventListener('click',function(){
+    if(!resetArm){resetArm=true;rb.className='btn red';rb.textContent='確定要清除社會的全部進度嗎？再按一次';setTimeout(function(){resetArm=false;rb.className='btn';rb.textContent='清除社會進度（水晶和光劍不受影響）'},4000);return}
+    resetArm=false;S.soc={P:{},duel:{},weak:{},rankSeen:0,fresh:''};persist();goHome();
+  });
+  var tl=el('div','tools');tl.appendChild(rb);d.appendChild(tl);
+  return d;
+}
+function itemText(it){var r=it.r;return it.t==='tf'?r[0]:it.t==='mc'?r[0]:r.q}
+function itemAnswer(it){
+  var r=it.r;
+  if(it.t==='tf')return (r[1]?'真檔案。':'假檔案。')+esc(r[2]);
+  if(it.t==='mc')return '答案：'+esc(r[1]);
+  if(it.t==='order')return '順序：'+esc(r.items.join(' → '));
+  return r.pairs.map(function(x){return esc(x[0])+'＝'+esc(x[1])}).join('、');
+}
+
+/* ---------- 星球頁 ---------- */
+function goPlanet(p){
+  curP=p;show('planet',p.id+' '+p.title,goHome,'‹ 星系');
+  planetEl.innerHTML='';
+  var st=PS(p.id),rock=stale(p);
+  planetEl.appendChild(el('div','bhead','<span class="nico" style="--h:'+p.hue+'">'+p.icon+'</span><div><small>'+pname(p)+'　'+esc(unitOf(p.u).name)+'</small><h2>'+esc(p.title)+'</h2></div>'));
+  if(rock)planetEl.appendChild(el('div','memo','<span class="ml">☄️ 隕石擋路</span>好幾天沒回來了！玩任何一關或複習挑戰，就能清除隕石，多拿 '+GEM.rock+' 💎。'));
+  var modes=el('div','col');
+  var sb=el('button','mode'+(st.story?' on':''),'<span class="ico">📜</span><span class="d"><span class="t">時光檔案'+(st.story?' ✓':'')+'</span>'+(st.story?'隨時可以回來複習重點':'先讀懂這一課的故事，就不用死背（讀完 +'+GEM.story+' 💎）')+'</span><span class="go">›</span>');
+  sb.addEventListener('click',function(){goStory(p,0)});
+  modes.appendChild(sb);
+  STAGES.forEach(function(s,i){
+    var open=st.story&&(i===0||st.st[i-1]),done=st.st[i];
+    var b=el('button','mode'+(done?' on':'')+(open?'':' locked'),'<span class="ico">'+s.ico+'</span><span class="d"><span class="t">'+s.name+(done?' ✓':'')+'</span>'+
+      (open?s.d:(i===0?'🔒 先讀完時光檔案':'🔒 先完成上一關'))+'</span><span class="go">'+(open?'›':'')+'</span>');
+    if(open)b.addEventListener('click',function(){startStage(p,i)});else b.disabled=true;
+    modes.appendChild(b);
+  });
+  if(st.done){
+    var full=st.stars>=STAR_MAX;
+    var star=el('button','mode star','<span class="ico">⭐</span><span class="d"><span class="t">複習挑戰　'+starStr(st.stars)+'</span>'+
+      (full?'星星集滿了！還是可以練習、清除隕石':'三種題型混在一起 9 題，一題都沒錯就拿一顆 ⭐（對決時多帶護盾）')+'</span><span class="go">›</span>');
+    star.addEventListener('click',function(){startStar(p)});
+    modes.appendChild(star);
+  }
+  planetEl.appendChild(modes);
+  if(st.story)planetEl.appendChild(el('div','memo','<span class="ml">🧠 記憶口訣</span>'+p.memo));
+}
+
+/* ---------- 時光檔案（故事卡） ---------- */
+function goStory(p,i){
+  show('planet',p.id+' 時光檔案',function(){goPlanet(p)},'‹ 星球');
+  planetEl.innerHTML='';
+  var n=p.story.length,last=i===n;   /* 最後一張是記憶口訣 */
+  var c=el('div','card story');
+  if(!last){var s=p.story[i];c.innerHTML='<span class="se">'+s[0]+'</span><h2>'+esc(s[1])+'</h2><p class="sx">'+s[2]+'</p>'}
+  else c.innerHTML='<span class="se">🧠</span><h2>記憶口訣</h2><div class="memo" style="text-align:left">'+p.memo+'</div><p class="sx" style="margin-top:14px;font-size:15px;color:var(--muted)">念三遍，等一下闖關會用到！真假檔案裡，赤影會把這些重點偷偷改掉喔。</p>';
+  var dots='<div class="dots">';for(var k=0;k<=n;k++)dots+='<i class="'+(k===i?'on':'')+'"></i>';c.insertAdjacentHTML('beforeend',dots+'</div>');
+  var tl=el('div','tools');
+  if(i>0){var pv=el('button','btn','‹ 上一張');pv.addEventListener('click',function(){sfxTap();goStory(p,i-1)});tl.appendChild(pv)}
+  var nx=el('button','btn main full',last?'讀完了，去闖關！':'下一張 ›');
+  nx.addEventListener('click',function(){
+    if(!last){sfxStep();goStory(p,i+1);return}
+    var st=PS(p.id);
+    if(!st.story){st.story=true;persist();addGems(GEM.story);sfxDone();confetti(50)}
+    goPlanet(p);
+  });
+  tl.appendChild(nx);c.appendChild(tl);
+  planetEl.appendChild(c);
+}
+
+/* ---------- 出題 ---------- */
+/* 還沒一次答對過的題目優先，剩下的隨機補 */
+function pickFresh(list,n,p){
+  var ok=PS(p.id).ok,a=[],b=[];
+  list.forEach(function(it){(ok[it.key]?b:a).push(it)});
+  return shuffle(shuffle(a).concat(shuffle(b)).slice(0,n));
+}
+function startStage(p,idx){
+  var k=STAGES[idx].k;
+  var qs=k==='s3'?shuffle(p.items.s3):pickFresh(p.items[k],PER[k],p);
+  G={kind:'stage',p:p,idx:idx,qs:qs,i:0,round:0,miss:[],gain:0,errs:0,wasStale:stale(p),missed:{}};
+  show('stage',p.id+' '+STAGES[idx].name.replace('　',' '),function(){goPlanet(p)},'‹ 星球');
+  render();
+}
+function startStar(p){
+  var qs=pickFresh(p.items.tf,4,p).concat(pickFresh(p.items.mc,4,p)).concat(shuffle(p.items.s3).slice(0,1));
+  G={kind:'star',p:p,qs:shuffle(qs),i:0,round:0,miss:[],gain:0,errs:0,wasStale:stale(p),missed:{}};
+  show('stage',p.id+' 複習挑戰',function(){goPlanet(p)},'‹ 星球');
+  render();
+}
+function duelIntro(id){
+  var fin=id==='final',cfg=duelCfg(id),u=fin?null:unitOf(id),sh=cfg.shields+bonusShields(id);
+  var card=openModal();
+  card.appendChild(el('div','done',chiying()+
+    '<h2>'+(fin?'赤影的紅色要塞':'赤影對決：'+esc(u.name))+'</h2>'+
+    '<p><b style="color:#FF5468">赤影：</b>'+(fin?'你竟然闖到我的紅色要塞……來吧，最後的對決！':esc(u.taunt))+'</p>'+
+    '<p>'+cfg.n+' 題，答對就用光劍砍赤影一下，答錯會被打掉一面護盾。<br>護盾還在、題目答完，就打贏了！</p>'+
+    '<div class="gain">🛡️ × '+sh+'</div>'));
+  card.querySelector('.cy').style.cssText='width:140px;height:140px';
+  var r=el('div','redo'),go=el('button','btn red','⚔️ 開始對決'),no=el('button','btn','先回去複習');
+  go.addEventListener('click',function(){startDuel(id)});no.addEventListener('click',closeModal);
+  r.appendChild(go);r.appendChild(no);card.appendChild(r);
+}
+function startDuel(id){
+  var cfg=duelCfg(id),ps=duelPlanets(id),weak=S.soc.weak,qs=[],used={};
+  function take(it){if(!used[it.key]&&qs.length<cfg.n){used[it.key]=1;qs.push(it)}}
+  var all=[],s3=[];
+  ps.forEach(function(p){all=all.concat(p.items.tf,p.items.mc);s3=s3.concat(p.items.s3)});
+  /* 之前答錯過的題目最多占三分之一 */
+  shuffle(all.concat(s3).filter(function(it){return weak[it.key]>0})).slice(0,Math.floor(cfg.n/3)).forEach(function(it){if(it.g!=='s3'||qs.filter(function(q){return q.g==='s3'}).length<cfg.s3)take(it)});
+  var needS3=cfg.s3-qs.filter(function(q){return q.g==='s3'}).length;
+  shuffle(s3).slice(0,Math.max(0,needS3)).forEach(take);
+  /* 剩下的從各星球平均抽 */
+  var byP=ps.map(function(p){return shuffle(p.items.tf.concat(p.items.mc))}),k=0;
+  while(qs.length<cfg.n&&k<200){var l=byP[k%byP.length];if(l.length)take(l.shift());k++}
+  var sh=cfg.shields+bonusShields(id);
+  G={kind:'duel',id:id,qs:shuffle(qs),i:0,round:0,miss:[],gain:0,errs:0,hp:qs.length,hpMax:qs.length,shields:sh,maxShields:sh,missed:{}};
+  show('stage',id==='final'?'紅色要塞':'赤影對決',function(){goHome()},'‹ 撤退');
+  heartsEl.classList.remove('hide');renderHearts(false);
+  render();
+}
+function renderHearts(popIt){
+  var h='';for(var i=0;i<G.maxShields;i++)h+='<span class="'+(i<G.shields?'':'off')+'">🛡️</span>';
+  heartsEl.innerHTML=h;
+  if(popIt){heartsEl.classList.remove('pop');void heartsEl.offsetWidth;heartsEl.classList.add('pop')}
+}
+function setBar(){barwrap.classList.remove('hide');bar.style.width=(G.qs.length?Math.round(G.i/G.qs.length*100):0)+'%'}
+
+/* ---------- 答題 ---------- */
+function render(){
+  stage.innerHTML='';setBar();
+  var it=G.qs[G.i];
+  if(G.kind==='duel')stage.appendChild(duelHead());
+  var card=el('div','card');
+  var tag=G.kind==='duel'?'<span class="qtag duel">⚔️ 第 '+(G.i+1)+' / '+G.qs.length+' 題</span>':
+    G.round?'<span class="qtag redo">🔁 再挑戰 第 '+(G.i+1)+' / '+G.qs.length+' 題</span>':
+    '<span class="qtag">'+(G.kind==='star'?'⭐ 複習挑戰':STAGES[G.idx].ico+' '+STAGES[G.idx].name.replace('　',' '))+'　第 '+(G.i+1)+' / '+G.qs.length+' 題</span>';
+  card.innerHTML=tag+(G.kind!=='stage'?'<span class="qtag" style="margin-left:6px">'+it.p.id+'</span>':'');
+  stage.appendChild(card);
+  ({tf:renderTF,mc:renderMC,order:renderOrder,match:renderMatch})[it.t](it,card);
+}
+function duelHead(){
+  var h=el('div','duelhead');
+  var hp='';for(var i=0;i<G.hpMax;i++)hp+='<i class="'+(i<G.hp?'':'off')+'"></i>';
+  h.innerHTML=chiying()+'<div class="dinfo"><b>赤影</b>　<small style="color:var(--muted)">還要再答對 '+G.hp+' 題</small><div class="hp">'+hp+'</div><p id="cyline">'+(G.i===0?'來吧，讓我看看你記得多少！':pick(['哼，還沒結束！','下一題你一定會錯。','我的雙刃光劍可不是裝飾品。','你只是運氣好而已！']))+'</p></div>';
+  return h;
+}
+function renderTF(it,card){
+  card.appendChild(el('p','ask','這份檔案是真的，還是被赤影竄改過？'));
+  card.appendChild(el('div','qtext',esc(it.r[0])));
+  var g=el('div','tfopts'),bT=el('button','opt2','✅ 真檔案'),bF=el('button','opt2','🟥 假檔案');
+  function choose(saysTrue){
+    var right=saysTrue===!!it.r[1],mine=saysTrue?bT:bF,real=it.r[1]?bT:bF;
+    bT.disabled=bF.disabled=true;
+    mine.classList.add(right?'right':'wrong');if(!right)real.classList.add('right');
+    answered(it,right,card,right?pick(NICE):'這是'+(it.r[1]?'真檔案':'被赤影竄改的假檔案')+'！',esc(it.r[2]));
+  }
+  bT.addEventListener('click',function(){choose(true)});bF.addEventListener('click',function(){choose(false)});
+  g.appendChild(bT);g.appendChild(bF);card.appendChild(g);
+}
+function renderMC(it,card){
+  var r=it.r,ans=r[1],x=r[r.length-1];
+  card.appendChild(el('div','qtext',esc(r[0])));
+  var g=el('div','mcopts'),bs=[];
+  shuffle(r.slice(1,r.length-1)).forEach(function(o){
+    var b=el('button','opt2',esc(o));bs.push(b);
+    b.addEventListener('click',function(){
+      var right=o===ans;
+      bs.forEach(function(x){x.disabled=true;if(x.textContent===ans&&!right)x.classList.add('right');else if(x!==b)x.classList.add('dim')});
+      b.classList.add(right?'right':'wrong');
+      answered(it,right,card,right?pick(NICE):'答案是「'+esc(ans)+'」',esc(x));
+    });
+    g.appendChild(b);
+  });
+  card.appendChild(g);
+}
+function renderOrder(it,card){
+  var r=it.r,n=r.items.length,next=0,err=false;
+  card.appendChild(el('p','ask','🧩 修復時間軸：照題目的順序，從第一個開始點'));
+  card.appendChild(el('div','qtext',esc(r.q)));
+  var ol=el('ol','slots'),slots=[];
+  for(var i=0;i<n;i++){var li=el('li','slot','<span class="n">'+(i+1)+'</span><span class="v"></span><span class="tg"></span>');slots.push(li);ol.appendChild(li)}
+  var pool=el('div','pool'),hint=el('p','hintline','');
+  shuffle(r.items).forEach(function(txt){
+    var b=el('button','chipbtn',esc(txt));
+    b.addEventListener('click',function(){
+      if(next>=n)return;
+      if(txt===r.items[next]){
+        var s=slots[next];s.classList.add('fill');$('.v',s).textContent=txt;
+        b.remove();next++;sfxStep();hint.textContent='';
+        if(next===n){
+          if(r.tags)slots.forEach(function(s,k){$('.tg',s).textContent=r.tags[k]||''});
+          answered(it,!err,card,err?'時間軸修好了！':pick(NICE),esc(r.x||''));
+        }
+      }else{
+        err=true;sfxOops();b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');
+        hint.textContent='💡 還有要排在「'+txt+'」前面的喔，再想想！';
+      }
+    });
+    pool.appendChild(b);
+  });
+  card.appendChild(ol);card.appendChild(pool);card.appendChild(hint);
+}
+function renderMatch(it,card){
+  var r=it.r,n=r.pairs.length,sel=null,done=0,err=false;
+  card.appendChild(el('p','ask','🧩 先點左邊，再點右邊配成一對'));
+  card.appendChild(el('div','qtext',esc(r.q)));
+  var wrap=el('div','match'),L=el('div','cm l'),R=el('div','cm r'),hint=el('p','hintline','');
+  var lb=r.pairs.map(function(pr,i){
+    var b=el('button','mbtn',esc(pr[0]));b.dataset.i=i;
+    b.addEventListener('click',function(){if(b.disabled)return;if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');sfxTap();hint.textContent=''});
+    L.appendChild(b);return b;
+  });
+  shuffle(r.pairs.map(function(pr,i){return[pr[1],i]})).forEach(function(x){
+    var b=el('button','mbtn',esc(x[0]));
+    b.addEventListener('click',function(){
+      if(!sel){hint.textContent='👈 先點左邊的一個';return}
+      if(+sel.dataset.i===x[1]){
+        var c='m'+(done%5);sel.classList.remove('sel');sel.classList.add(c);b.classList.add(c);sel.disabled=b.disabled=true;sel=null;done++;sfxStep();hint.textContent='';
+        if(done===n)answered(it,!err,card,err?'全部配好了！':pick(NICE),esc(r.x||''));
+      }else{
+        err=true;sfxOops();b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');
+        hint.textContent='💡 「'+r.pairs[+sel.dataset.i][0]+'」不是配這個，再試試看！';
+      }
+    });
+    R.appendChild(b);
+  });
+  wrap.appendChild(L);wrap.appendChild(R);card.appendChild(wrap);card.appendChild(hint);
+}
+
+/* 每一題答完：記分、回饋、下一題 */
+function answered(it,right,card,msg,x){
+  var weak=S.soc.weak,fb;
+  if(G.kind==='duel'){
+    if(right){G.hp--;delete weak[it.key];bossHit()}
+    else{G.shields--;G.missed[it.key]=1;weak[it.key]=(weak[it.key]|0)+1;bossAttack();renderHearts(true)}
+  }else{
+    var st=PS(it.p.id);
+    if(right){
+      if(!G.round){st.ok[it.key]=1;addGems(st.done?GEM.qOld:GEM.q)}
+      else addGems(GEM.redo);
+      sfxGood();
+    }else{
+      G.miss.push(it);G.missed[it.key]=1;weak[it.key]=(weak[it.key]|0)+1;
+      if(!G.round)G.errs++;
+      sfxOops();
+    }
+  }
+  persist();
+  fb=el('div','fb '+(right?'ok':'no'),(right?'🎉 ':'💡 ')+msg+(x?'<small>'+x+'</small>':''));
+  if(!right&&G.kind!=='duel')fb.insertAdjacentHTML('beforeend','<small>這題等一下會再出現一次。</small>');
+  card.appendChild(fb);
+  var tl=el('div','tools'),nb;
+  var over=G.kind==='duel'&&G.shields<=0;
+  nb=el('button','btn main full',over?'……':(G.i+1<G.qs.length?'下一題 ›':'看結果 ›'));
+  nb.addEventListener('click',function(){over?duelLose():next()});
+  tl.appendChild(nb);card.appendChild(tl);
+  fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(over)setTimeout(duelLose,1400);
+}
+function bossHit(){
+  sfxSaber();
+  var h=$('.duelhead',stage);if(!h)return;
+  var cy=$('.cy',h);cy.classList.remove('hit');void cy.getBoundingClientRect();cy.classList.add('hit');
+  h.appendChild(el('span','slash'));
+  var bars=h.querySelectorAll('.hp i');if(bars[G.hp])bars[G.hp].classList.add('off');
+  $('small',h).textContent='還要再答對 '+G.hp+' 題';
+  $('#cyline',h).textContent=G.hp?pick(['唔……！','可惡，被打中了！','你怎麼知道這個？','哼，再來！']):'不、不可能……！';
+}
+function bossAttack(){
+  sfxBoss();
+  var h=$('.duelhead',stage);if(!h)return;
+  var cy=$('.cy',h);cy.classList.remove('atk');void cy.getBoundingClientRect();cy.classList.add('atk');
+  $('#cyline',h).textContent=G.shields>0?pick(['哈！被我打掉一面護盾！','看招！','記錯了吧？']):'哈哈，你的護盾全沒了！';
+}
+function next(){
+  if(G.kind==='duel'&&G.shields<=0)return duelLose();
+  G.i++;
+  if(G.i<G.qs.length){render();window.scrollTo(0,0);return}
+  if(G.kind==='duel')return duelWin();
+  if(G.miss.length&&G.round<MAXROUND)return roundBreak();
+  finish();
+}
+function roundBreak(){
+  bar.style.width='100%';
+  stage.innerHTML='';
+  var c=el('div','card done','<div class="big">🔁</div><h2>再挑戰！</h2><p>剛剛答錯的 '+G.miss.length+' 題再來一次。<br>這次答對，就真的記住了！</p>');
+  var tl=el('div','redo'),b=el('button','btn main','開始 ›');
+  b.addEventListener('click',function(){G.qs=shuffle(G.miss);G.miss=[];G.round++;G.i=0;render()});
+  tl.appendChild(b);c.appendChild(tl);stage.appendChild(c);
+  window.scrollTo(0,0);
+}
+function missCard(){
+  var ks=Object.keys(G.missed);if(!ks.length)return '';
+  return '<div class="misscard"><div class="misslab">這次答錯過的重點（再看一眼）</div><ul>'+
+    ks.map(function(k){var it=ITEMS[k];return '<li>'+esc(itemText(it))+'<br><b>'+itemAnswer(it)+'</b></li>'}).join('')+'</ul></div>';
+}
+
+/* ---------- 結算 ---------- */
+function finish(){
+  bar.style.width='100%';
+  var p=G.p,st=PS(p.id),loot=[],rk;
+  if(G.wasStale){addGems(GEM.rock);loot.push('☄️ 清除隕石 +'+GEM.rock+'💎')}
+  st.last=today();
+  if(G.kind==='star'){
+    var perfect=G.errs===0,got=perfect&&st.stars<STAR_MAX;
+    if(got)st.stars++;
+    persist();
+    stage.innerHTML='';
+    var c=el('div','card done','<div class="big">'+(got?'⭐':'💪')+'</div><h2>'+(got?'拿到一顆複習星星！':perfect?'全對！星星已經集滿了':'複習完成！')+'</h2>'+
+      '<p>'+(got?'這顆星球現在是 '+starStr(st.stars)+'。<br>⭐ 越多，和赤影對決時護盾越多。':perfect?'太厲害了，這顆星球你真的記住了。':'這次有答錯的題目，下次一題都不錯就能拿 ⭐。')+'</p>'+
+      '<div class="gain">+'+G.gain+' 💎</div>'+(loot.length?'<div class="loot">'+loot.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>':'')+missCard());
+    if(got){sfxFanfare();confetti(90)}else sfxDone();
+    endButtons(c,p);stage.appendChild(c);window.scrollTo(0,0);return;
+  }
+  var idx=G.idx,first=!st.st[idx];
+  st.st[idx]=true;addGems(first?GEM.stage:GEM.stageAgain);loot.unshift((first?'🎉 第一次過關':'🔁 再練一次')+' +'+(first?GEM.stage:GEM.stageAgain)+'💎');
+  var newDone=false;
+  if(!st.done&&st.st.every(Boolean)){st.done=true;newDone=true;S.soc.fresh=p.id;addGems(GEM.chest)}
+  persist();rk=rankUp();
+  if(newDone)return celebrate(p,loot,rk);
+  stage.innerHTML='';
+  var c=el('div','card done','<div class="big">'+STAGES[idx].ico+'</div><h2>'+STAGES[idx].name.replace('　',' ')+' 完成！</h2>'+
+    '<p>'+(G.errs?'有 '+G.errs+' 題一開始答錯，但你都練回來了。':'一題都沒錯，太強了！')+'</p>'+
+    '<div class="gain">+'+G.gain+' 💎</div><div class="loot">'+loot.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'+missCard());
+  sfxDone();if(!G.errs)confetti(60);
+  var r=el('div','redo');
+  if(idx<2){var nx=el('button','btn main',STAGES[idx+1].ico+' 下一關 ›');nx.addEventListener('click',function(){startStage(p,idx+1)});r.appendChild(nx)}
+  var bk=el('button','btn','回星球');bk.addEventListener('click',function(){goPlanet(p)});r.appendChild(bk);
+  c.appendChild(r);stage.appendChild(c);window.scrollTo(0,0);
+}
+function endButtons(c,p){
+  var r=el('div','redo'),a=el('button','btn main','回星球'),b=el('button','btn','回星系');
+  a.addEventListener('click',function(){goPlanet(p)});b.addEventListener('click',goHome);
+  r.appendChild(a);r.appendChild(b);c.appendChild(r);
+}
+/* 星球通過：補給箱先搖一下再打開，徽章轉進來 */
+function celebrate(p,loot,rk){
+  stage.innerHTML='';window.scrollTo(0,0);
+  var c=el('div','card done','<div class="big"><span class="shake">🎁</span></div><h2>補給箱……</h2>');
+  stage.appendChild(c);sfxTap();
+  setTimeout(function(){
+    var ps=UNIT_P[p.u];
+    c.innerHTML='<div class="bigbadge" style="--h:'+p.hue+'">'+p.icon+'</div><p class="getline">星球徽章 GET</p>'+
+      '<h2>'+esc(p.title)+'</h2><p>這顆星球的時光檔案修好了！<br>「'+esc(unitOf(p.u).name)+'」'+ps.filter(function(x){return PS(x.id).done}).length+' / '+ps.length+' 顆'+(unitOpen(p.u)&&!S.soc.duel[p.u]?'，<b style="color:#FF5468">可以和赤影對決了！</b>':'')+'</p>'+
+      (rk?'<div class="rankup">⬆️ 升級了！你現在是「'+rk+'」</div>':'')+
+      '<div class="gain">+'+G.gain+' 💎</div><div class="loot">'+loot.concat(['🎁 補給箱 +'+GEM.chest+'💎']).map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'+missCard();
+    endButtons(c,p);
+    sfxFanfare();confetti(140);setTimeout(function(){confetti(90)},700);setTimeout(function(){confetti(90)},1400);
+  },1000);
+}
+function duelWin(){
+  bar.style.width='100%';
+  var id=G.id,fin=id==='final',cfg=duelCfg(id),first=!S.soc.duel[id],g=first?cfg.gem:Math.round(cfg.gem/3),award=false;
+  S.soc.duel[id]=true;addGems(g);
+  if(fin){
+    if(!Array.isArray(S.sabers))S.sabers=['blue'];
+    if(S.sabers.indexOf('crimson')<0){S.sabers.push('crimson');S.saber='crimson';award=true;applySaber()}
+  }
+  persist();var rk=rankUp();
+  stage.innerHTML='';heartsEl.classList.add('hide');window.scrollTo(0,0);
+  var head=el('div','duelhead',chiying('down')+'<div class="dinfo"><b>赤影</b><p>'+esc(fin?'我輸了……這把赤影雙刃光劍，就交給你了。':unitOf(id).lose)+'</p></div>');
+  stage.appendChild(head);
+  var c=el('div','card done','<div class="big"><span class="chest">'+(fin?'🏆':'🎖️')+'</span></div><h2>'+(fin?'攻下紅色要塞！':'打贏赤影了！')+'</h2>'+
+    '<p>'+(G.shields===G.maxShields?'一面護盾都沒掉，完美勝利！':'還剩 '+G.shields+' 面護盾，贏了！')+'</p>'+
+    (award?'<div class="award">'+saberHtml('crimson')+'<p style="margin:14px 0 0;color:var(--ink);font-weight:900">拿到「赤影雙刃光劍」！已經幫你換上了，<br>整個學院都變成紅色。想換回來就去補給站。</p></div>':'')+
+    (rk?'<div class="rankup">⬆️ 升級了！你現在是「'+rk+'」</div>':'')+
+    '<div class="gain">+'+g+' 💎</div>'+(first?'':'<p>再次打贏，獎勵是第一次的三分之一。</p>'));
+  var r=el('div','redo'),a=el('button','btn main','回星系');a.addEventListener('click',goHome);r.appendChild(a);
+  if(award){var s=el('button','btn gold','去補給站看看');s.addEventListener('click',goShop);r.appendChild(s)}
+  c.appendChild(r);stage.appendChild(c);
+  sfxFanfare();if(award)sfxSaber();confetti(160);setTimeout(function(){confetti(120)},800);
+}
+function duelLose(){
+  if(view!=='stage'||G.kind!=='duel'||G.lost)return;
+  G.lost=true;
+  stage.innerHTML='';heartsEl.classList.add('hide');window.scrollTo(0,0);
+  var id=G.id;
+  stage.appendChild(el('div','duelhead',chiying()+'<div class="dinfo"><b>赤影</b><p>哈哈哈！回去多讀幾遍時光檔案吧！</p></div>'));
+  var c=el('div','card done','<div class="big">🛡️</div><h2>護盾用完了</h2>'+
+    '<p>這次沒打贏，但答對的題目都練到了。<br>回星球玩「⭐ 複習挑戰」拿星星，下次可以多帶護盾！</p>'+missCard());
+  var r=el('div','redo'),a=el('button','btn red','⚔️ 再挑戰一次'),b=el('button','btn','回星系');
+  a.addEventListener('click',function(){startDuel(id)});b.addEventListener('click',goHome);
+  r.appendChild(a);r.appendChild(b);c.appendChild(r);stage.appendChild(c);
+  sfxOops();
+}
+
+applySaber();syncSound();renderScore(false);goHome();
+</script>
+</body>
+</html>
