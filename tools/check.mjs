@@ -25,6 +25,8 @@ async function moe(word) {
   return out;
 }
 const norm = s => s.replace(/\s+/g, ' ').trim();
+// 課本依教育部《國語辭典簡編本》，和萌典（重編本）讀音不同時以簡編本為準。
+const JIAN = { '鬧彆扭': 'ㄋㄠˋ ㄅㄧㄝˋ ㄋㄧㄡˇ' };
 const errs = [], warns = [];
 const E = (L, m) => errs.push(`第${L.id}課 ${m}`), W = (L, m) => warns.push(`第${L.id}課 ${m}`);
 
@@ -68,6 +70,7 @@ for (const L of LESSONS) {
       const r = await moe(x.w);
       if (!r) { W(L, `${tag} 萌典沒收，逐字比對`);
         [...x.w].forEach(async (c, i) => {}); }
+      else if (JIAN[x.w]) { if (norm(x.z) !== JIAN[x.w]) E(L, `${tag} 注音「${x.z}」≠ 簡編本 ${JIAN[x.w]}`); }
       else if (!r.map(norm).includes(norm(x.z))) E(L, `${tag} 注音「${x.z}」≠ 萌典 [${r.join(' / ')}]`);
       if (!r) {
         const zs = x.z.split(/\s+/);
